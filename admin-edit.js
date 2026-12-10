@@ -3,7 +3,7 @@
 (function(){
 if(window.__adm)return;window.__adm=1;
 var TB={sale_retail:"খুচরা বিক্রি",sale_wholesale:"পাইকারি বিক্রি",purchase:"মাল কেনা",expense:"অন্যান্য খরচ",deposit:"ব্যাংকে জমা",withdraw:"ব্যাংক থেকে তোলা",recv:"বাকি পেলাম",pay:"বাকি দিলাম",opening:"শুরুর টাকা"};
-var COLS=[["entries","লেনদেন"],["deposits","জমা/নেওয়া"],["holds","হাতের টাকা"],["parties","পার্টি"],["users","ব্যবহারকারী"],["payroll","বেতন"]];
+var COLS=[["__money","💰 টাকা কোথায়"],["entries","লেনদেন"],["deposits","জমা/নেওয়া"],["holds","হাতের টাকা"],["parties","পার্টি"],["users","ব্যবহারকারী"],["payroll","বেতন"]];
 var col="entries",docs=[],cur=null,q="",lim=60,busy=false,ov=null,btn=null,pwOK=0,parties=[],extra=0;
 function DB(){return typeof db!=="undefined"?db:null}
 function ME(){return typeof me!=="undefined"?me:null}
@@ -126,13 +126,39 @@ function paint(){
  if(cur){
   body='<div style="padding:10px"><button class="s" data-a="back">← তালিকায় ফিরুন</button><div class="card" style="margin-top:8px"><b>'+esc(col)+' / '+esc(cur.id)+'</b>'+formHtml(cur.d)+'<button class="p" data-a="save" style="margin-top:10px">💾 সংরক্ষণ</button><button class="s" data-a="del" style="margin-top:8px;color:var(--rd)">🗑 এটা মুছুন</button></div></div>';
   ov.innerHTML=head+'</div>'+body;
+ }else if(col==="__money"){
+  ov.innerHTML=head+tabs+'</div><div style="padding:10px">'+moneyHtml()+'</div>';
  }else{
   ov.innerHTML=head+tabs+'<input id="adq" placeholder="খুঁজুন (নাম, টাকা, তারিখ, মাল...)" value="'+esc(q)+'" style="margin-top:8px;margin-bottom:0"></div><div id="adl" style="padding:10px">'+(busy?'<p class="note">লোড হচ্ছে…</p>':listHtml())+'</div>';
   var qi=$("adq");if(qi)qi.oninput=function(){q=qi.value;lim=60;var l=$("adl");if(l)l.innerHTML=listHtml()};
  }
 }
+function moneyHtml(){
+ if(typeof window.__moneyNow!=="function")return '<div class="card">⚠️ owner-hand.js-এর নতুন সংস্করণ বসানো হয়নি।</div>';
+ var m=window.__moneyNow(),total=m.shop+m.bank;
+ var row=function(k,label,v){return '<div class="row"><div>'+esc(label)+'</div><span style="display:flex;gap:8px;align-items:center"><b>'+money(v)+'</b><button class="s" data-a="adj" data-k="'+esc(k)+'" data-n="'+esc(label)+'">✏️</button></span></div>'};
+ var hands=Object.keys(m.hands).map(function(u){total+=m.hands[u];return row("u:"+u,"👤 "+nameOf(u)+"-এর হাত",m.hands[u])}).join("");
+ return '<div class="card"><b>💰 এখন যা দেখাচ্ছে</b><p class="note">যে সংখ্যা ভুল তার ✏️ চাপুন, আসলে কত থাকার কথা লিখুন। অ্যাপ নিজে ফারাকটা একটা "শুরুর টাকা" এন্ট্রি হিসেবে বসাবে (লেনদেন ট্যাবে দেখতে ও মুছতে পারবেন)। টাকা এক জায়গা থেকে অন্য জায়গায় গেলে দুটো ঘরই ঠিক করুন।</p>'
+  +row("shop","🏪 দোকানের ক্যাশ",m.shop)+row("bank","🏦 ব্যাংক",m.bank)+hands
+  +'<div class="row"><b>সব মিলিয়ে</b><b>'+money(total)+'</b></div></div>';
+}
+async function adjust(k,label){
+ var m=window.__moneyNow(),now=k==="shop"?m.shop:k==="bank"?m.bank:m.hands[k.slice(2)];
+ var v=await modal("✏️ "+label+" (এখন "+money(now)+")",[{id:"v",type:"number",ph:"আসলে কত টাকা থাকার কথা?"},{id:"n",ph:"কারণ (ঐচ্ছিক)"}],"ঠিক করুন");
+ if(!v||v.v==="")return;
+ var tg=parseFloat(v.v);if(isNaN(tg))return;
+ var d=Math.round((tg-now)*100)/100;
+ if(d===0){alert("কোনো পার্থক্য নেই");return}
+ if(!confirm(label+"\nএখন: "+money(now)+"\nহবে: "+money(tg)+"\nপার্থক্য "+(d>0?"+":"")+Math.round(d)+" টাকার একটা সংশোধন এন্ট্রি বসবে। ঠিক আছে?"))return;
+ var id="adj"+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
+ var dt=typeof today==="function"?today():new Date().toISOString().slice(0,10);
+ try{await DB().collection("entries").doc(id).set({id:id,uid:ME(),type:"opening",amt:d,acct:k,date:dt,note:"সংশোধন: "+label+" "+money(now)+" → "+money(tg)+(v.n?" ("+v.n+")":""),by:ME(),t:Date.now()})}
+ catch(e){alert("সংরক্ষণ হয়নি: "+(e&&e.code||e&&e.message||""));return}
+ setTimeout(paint,900);setTimeout(paint,2500);
+}
 async function loadParties(){try{var s=await DB().collection("parties").get();parties=s.docs.map(function(d){var x=d.data()||{};return {id:d.id,name:x.name}})}catch(e){parties=[]}}
 async function load(){
+ if(col==="__money"){busy=false;cur=null;paint();return}
  busy=true;paint();
  try{var s=await DB().collection(col).get();docs=s.docs.map(function(d){return {id:d.id,d:d.data()||{}}});docs.sort(function(a,b){return tOf(b.d)-tOf(a.d)})}
  catch(e){docs=[];alert("এই তালিকা পড়া যায়নি: "+(e&&e.code||e&&e.message||""))}
@@ -171,6 +197,7 @@ async function onClick(ev){
  else if(a==="open"){var r=docs.filter(function(x){return x.id===el.dataset.id})[0];if(r){cur={id:r.id,d:r.d};extra=0;paint()}}
  else if(a==="back"){cur=null;extra=0;paint()}
  else if(a==="nf"){var keep=readSafe();extra++;paint();restore(keep)}
+ else if(a==="adj")adjust(el.dataset.k,el.dataset.n);
  else if(a==="save")save();
  else if(a==="del")del();
 }
@@ -185,7 +212,7 @@ async function open(){
  ov.style.cssText="position:fixed;inset:0;background:var(--bg);z-index:200;overflow:auto";
  ov.addEventListener("click",onClick);
  document.body.appendChild(ov);
- col="entries";q="";lim=60;
+ col="__money";q="";lim=60;
  await loadParties();load();
 }
 function ensureBtn(){
