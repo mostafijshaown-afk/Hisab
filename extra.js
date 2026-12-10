@@ -27,12 +27,14 @@ function beat(){
 setInterval(beat,60000);
 document.addEventListener("visibilitychange",function(){if(!document.hidden){lastBeat=0;beat()}});
 
+/* টাকা কার হাতে/কোথায়: acct = cash (যে লিখেছে) | shop (দোকানের ক্যাশ) | bank | u:<id> (তার হাত) */
+function holderOf(e){var a=e.acct;if(a==="bank")return "bank";if(a==="shop")return "shop";if(typeof a==="string"&&a.indexOf("u:")===0)return a.slice(2);return e.uid}
 function empHand(u){
- return (+H[u]||0)+calc(allE().filter(function(e){return e.uid===u})).cash
+ return (+H[u]||0)+calc(allE().filter(function(e){return holderOf(e)===u})).cash
   -sumA(D.filter(function(d){return d.from===u&&d.st==="done"}));
 }
 function shopCash(){
- return calc(allE().filter(function(e){return (S.uinfo[e.uid]||{}).role==="owner"})).cash
+ return calc(allE().filter(function(e){var h=holderOf(e);return h==="shop"||(S.uinfo[h]||{}).role==="owner"})).cash
   +sumA(D.filter(function(d){return d.st==="done"}));
 }
 function stockInfo(){
