@@ -104,6 +104,22 @@ nav button.fabc .ni{font-size:26px;font-weight:900}
 nav button.fabc.on::after{display:none}
 .lbl2{font-weight:900;font-size:16px;margin-bottom:8px}
 .np-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sf{margin:-12px -12px 0;background:#fff;color:#111}
+.sf-hero{background:#FFEFEF;padding:22px 16px;text-align:center}
+.sf-big{width:120px;height:120px;margin:0 auto;border-radius:22px;background:#F52B2B;color:#fff;font-size:72px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.sf-nm{margin-top:10px;font-weight:800;font-size:17px;color:#111}
+.sf-b{padding:14px 16px;background:#fff}
+.sf-l{font-size:13px;font-weight:800;margin:12px 0 4px;color:#111}
+.sf .sf-b input,.sf .sf-b select{border:1px solid #E5E5E5;border-radius:10px;background:#fff;color:#111;margin:0 0 4px;padding:12px;width:100%}
+.sf-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sf-qty{display:flex;align-items:center;justify-content:space-between;border:1px solid #E5E5E5;border-radius:10px;overflow:hidden}
+.sf-qty button{width:48px;height:46px;border:0;background:#fff;font-size:22px;color:#111}
+.sf-qty input{border:0 !important;text-align:center;font-weight:900;margin:0 !important;width:auto;flex:1}
+.sf-seg{display:flex;background:#F5F5F5;border-radius:10px;padding:3px;margin:8px 0}
+.sf-seg button{flex:1;border:0;padding:11px;border-radius:8px;background:none;font-weight:800;color:#666}
+.sf-seg button.on{background:#F52B2B;color:#fff}
+.sf-save{width:100%;padding:14px;border:0;border-radius:12px;background:#FF7A00;color:#fff;font-weight:900;font-size:16px;margin-top:12px}
+.sf-buy{width:100%;padding:14px;border:0;border-radius:12px;background:#F52B2B;color:#fff;font-weight:900;font-size:16px;margin-top:8px}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -252,18 +268,35 @@ function setBg(c){const r=document.documentElement;if(c)r.style.setProperty("--b
 function setV(){return `<div class="card"><b>${t("langT")}</b><button class="p" id="lg2" style="margin-top:8px">${t("lang")}</button></div><div class="card"><button class="p" id="out" style="background:var(--rd);border-color:var(--rd)">${t("out")}</button></div><div class="card"><b>${t("bgT")}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">${COLORS.map(c=>`<button data-bg="${c}" style="width:38px;height:38px;padding:0;background:${c};border:2px solid var(--bd)"></button>`).join("")}</div><input id="bgp" type="color" value="#f6f7f9" style="height:44px"><button class="s" data-bg="">${t("rst")}</button></div>${isOwner()?`<div class="card"><b>${t("sv")}</b><button class="p" id="exc" style="margin-top:8px">${t("exc")}</button><button class="p" id="exj" style="margin-top:8px">${t("exj")}</button></div>`:""}`}
 function form(){if(!canWrite)return `<div class="card">${t("viewOnly")}</div>`;
  const e=editId?((books[editUid]||{}).entries||[]).find(x=>x.id===editId):null;const v=e||{type:addType||"sale_retail",acct:"cash",date:today(),amt:"",note:""};
- return `<div class="card"><div class="lbl2">${editId?t("upd"):(L==="bn"?"নতুন বিক্রি / এন্ট্রি":"New sale / entry")}</div>
- <label>${t("type")}</label><select id="f_type">${formTypes().map(k=>`<option value="${k}" ${v.type===k?'selected':''}>${lbl(k)}</option>`).join("")}</select>
- <div id="itw"><label>${t("item")}</label><input id="f_item" list="il" maxlength="40" value="${esc(v.item||"")}"><datalist id="il">${itemNames().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
- <div class="np-row"><div><label>${t("qty")}</label><input id="f_qty" type="number" inputmode="numeric" min="0" value="${esc(v.qty||"")}"></div><div><label>${L==="bn"?"প্রতি পিস দাম (৳)":"Price per pc (৳)"}</label><input id="f_unit" type="number" inputmode="decimal" min="0" value=""></div></div></div>
- <label>${t("amt")}</label><input id="f_amt" type="number" inputmode="decimal" min="0" value="${esc(v.amt)}">
- <div id="ptw"><label>${t("prt")}</label><select id="f_party"><option value="">—</option>${allP().map(p=>`<option value="${p.id}" ${v.party===p.id?'selected':''}>${esc(p.name)} (${t("k_"+p.kind)})</option>`).join("")}</select><div id="pdw"><label>${t("paid")}</label><input id="f_paid" type="number" inputmode="decimal" min="0" value="${v.paid===undefined?'':esc(v.paid)}"></div></div>
- <div id="acw"><label>${L==="bn"?"কোথায় (ক্যাশ / ব্যাংক)":"Where (cash / bank)"}</label><select id="f_acct"><option value="cash" ${v.acct==="cash"?'selected':''}>${t("cash")}</option><option value="bank" ${v.acct==="bank"?'selected':''}>${t("bank")}</option></select></div>
- <label>${t("date")}</label><input id="f_date" type="date" value="${esc(v.date)}">
- <label>${t("note")}</label><input id="f_note" maxlength="120" value="${esc(v.note)}">
- ${assets?`<label>📷 ${t("photo")}</label><input id="f_img" type="file" accept="image/*">${v.thumb?`<img class="th" src="${v.thumb}">`:""}`:""}
- <button class="p" id="sv" style="margin-top:10px">${editId?t("upd"):t("save")}</button>${editId?`<button class="s" id="cx" style="margin-top:8px">${t("cancel")}</button>`:""}</div>`}
-document.addEventListener("input",e=>{if(e.target.id==="f_qty"||e.target.id==="f_unit"){const q=+document.getElementById("f_qty").value||0,u=+document.getElementById("f_unit").value||0;const a=document.getElementById("f_amt");if(q&&u&&a)a.value=q*u}});
+ const nm=v.item||"",isW=v.type==="sale_wholesale";
+ return `<div class="sf">
+ <div class="sf-hero"><div class="sf-big" id="sfBig">${esc((nm||"P").charAt(0).toUpperCase())}</div><div class="sf-nm" id="sfNm">${esc(nm||(L==="bn"?"পণ্যের নাম লিখুন":"Enter product name"))}</div></div>
+ <div class="sf-b">
+ <div class="sf-l">${t("type")}</div><select id="f_type">${formTypes().map(k=>`<option value="${k}" ${v.type===k?'selected':''}>${lbl(k)}</option>`).join("")}</select>
+ <div id="itw"><div class="sf-l">${t("item")}</div><input id="f_item" list="il" maxlength="40" value="${esc(nm)}"><datalist id="il">${itemNames().map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+ <div class="sf-row"><div><div class="sf-l">${t("qty")}</div><div class="sf-qty"><button type="button" id="sfMinus">−</button><input id="f_qty" type="number" inputmode="numeric" min="0" value="${esc(v.qty||1)}"><button type="button" id="sfPlus">+</button></div></div>
+ <div><div class="sf-l">${L==="bn"?"প্রতি পিস দাম (৳)":"Price per pc (৳)"}</div><input id="f_unit" type="number" inputmode="decimal" min="0" value=""></div></div></div>
+ <div class="sf-seg"><button type="button" data-sm="sale_retail" class="${isW?'':'on'}">${L==="bn"?"খুচরা":"Retail"}</button><button type="button" data-sm="sale_wholesale" class="${isW?'on':''}">${L==="bn"?"পাইকারি":"Wholesale"}</button></div>
+ <div class="sf-l">${t("amt")}</div><input id="f_amt" type="number" inputmode="decimal" min="0" value="${esc(v.amt)}">
+ <div id="ptw"><div class="sf-l">${t("prt")}</div><select id="f_party"><option value="">—</option>${allP().map(p=>`<option value="${p.id}" ${v.party===p.id?'selected':''}>${esc(p.name)} (${t("k_"+p.kind)})</option>`).join("")}</select><div id="pdw"><div class="sf-l">${t("paid")}</div><input id="f_paid" type="number" inputmode="decimal" min="0" value="${v.paid===undefined?'':esc(v.paid)}"></div></div>
+ <div id="acw"><div class="sf-l">${L==="bn"?"কোথায় (ক্যাশ / ব্যাংক)":"Where (cash / bank)"}</div><select id="f_acct"><option value="cash" ${v.acct==="cash"?'selected':''}>${t("cash")}</option><option value="bank" ${v.acct==="bank"?'selected':''}>${t("bank")}</option></select></div>
+ <div class="sf-l">${t("date")}</div><input id="f_date" type="date" value="${esc(v.date)}">
+ <div class="sf-l">${t("note")}</div><input id="f_note" maxlength="120" value="${esc(v.note)}">
+ ${assets?`<div class="sf-l">📷 ${t("photo")}</div><input id="f_img" type="file" accept="image/*">${v.thumb?`<img class="th" src="${v.thumb}">`:""}`:""}
+ <button class="sf-save" id="sv">✅ ${editId?t("upd"):t("save")}</button>${editId?`<button class="s" id="cx" style="margin-top:8px">${t("cancel")}</button>`:""}
+ <button class="sf-buy" id="sfBuy" type="button">Buy Now →</button>
+ </div></div>`}
+function recalcAmt(){const q=+((document.getElementById("f_qty")||{}).value)||0,u=+((document.getElementById("f_unit")||{}).value)||0,a=document.getElementById("f_amt");if(a&&q&&u)a.value=q*u}
+document.addEventListener("click",e=>{
+ const p=e.target.closest("#sfPlus"),m=e.target.closest("#sfMinus"),s=e.target.closest("[data-sm]"),b=e.target.closest("#sfBuy");
+ if(p||m){const q=document.getElementById("f_qty");if(!q)return;q.value=Math.max(1,(+q.value||1)+(p?1:-1));recalcAmt();return}
+ if(s){const f=document.getElementById("f_type");if(!f)return;f.value=s.dataset.sm;document.querySelectorAll("[data-sm]").forEach(x=>x.classList.toggle("on",x===s));syncForm();return}
+ if(b){const sv=document.getElementById("sv");if(sv)sv.click()}
+});
+document.addEventListener("input",e=>{
+ if(e.target.id==="f_qty"||e.target.id==="f_unit")recalcAmt();
+ if(e.target.id==="f_item"){const n=e.target.value.trim();const bg=document.getElementById("sfBig"),nm=document.getElementById("sfNm");if(bg)bg.textContent=(n||"P").charAt(0).toUpperCase();if(nm)nm.textContent=n||(L==="bn"?"পণ্যের নাম লিখুন":"Enter product name")}
+});
 function showMemoFor(en){
  const bn=L==="bn",tot=+en.amt||0,paid=pd(en),due=tot-paid,no="CF-"+(2840+(Date.now()%100000)),dt=en.date||today();
  const item=en.item||lbl(en.type),qn=en.qty||"—";
