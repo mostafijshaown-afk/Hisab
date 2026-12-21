@@ -34,16 +34,23 @@ function newCard(){
   +block("g","কাস্টমারদের কাছে পাবো","pos")
   +block("o","পাইকার/সাপ্লায়ারকে দেব","neg")+'</div>';
 }
+/* index of the closing </div> that matches the <div> starting at i */
+function cardEnd(s,i){
+ var re=/<div\b|<\/div>/g,d=0,m;re.lastIndex=i;
+ while((m=re.exec(s))){
+  if(m[0]==="</div>"){d--;if(d===0)return m.index+6}
+  else d++;
+ }
+ return -1;
+}
 var _d=dash;
 dash=function(){
  var s=_d();
  if(!isOwner())return s;
  var m='<div class="card"><b>🤝 বাকির হিসাব</b>',i=s.indexOf(m);
  if(i<0)return s;
- var e='</b></div>',j=s.indexOf(e,i);
- j=s.indexOf(e,j+1);
- if(j<0)return s;
- var end=j+e.length+'</div>'.length;
+ var end=cardEnd(s,i);
+ if(end<0)return s;
  return s.slice(0,i)+newCard()+s.slice(end);
 };
 document.addEventListener("click",function(ev){
