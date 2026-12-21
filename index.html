@@ -256,10 +256,10 @@ function stkInfo(){const E=allE(),r=qtyTable(E),th=thr(),cost={};
  return r.map(x=>{const c=cost[x.n.trim().toLowerCase()],per=c&&c.q?c.a/c.q:0,left=x.b-x.s,pct=x.b?Math.round(x.s/x.b*100):0,st=left<=0?"out":left<=th?"low":"in";return {...x,per,left,pct,st,val:Math.max(0,left)*per}})}
 var IP={};
 function itemThumbs(){const m={};allE().slice().sort((a,b)=>(a.t||0)-(b.t||0)).forEach(e=>{if(e.item&&e.thumb)m[e.item.trim().toLowerCase()]=e.thumb});Object.keys(IP).forEach(k=>{m[k]=IP[k]});return m}
-(function tryIP(){if(window.__ipl)return;if(typeof db!=="undefined"&&db&&typeof render==="function"){window.__ipl=1;db.collection("itemPhotos").onSnapshot(s=>{IP={};s.docs.forEach(d=>{IP[decodeURIComponent(d.id)]=(d.data()||{}).thumb});render()},()=>{})}else setTimeout(tryIP,500)})();
+(function tryIP(){if(window.__ipl)return;if(typeof db!=="undefined"&&db&&typeof render==="function"){window.__ipl=1;db.collection("photos").where("kind","==","item").onSnapshot(s=>{IP={};s.docs.forEach(d=>{const x=d.data()||{};if(x.name)IP[String(x.name).trim().toLowerCase()]=x.thumb});render()},()=>{})}else setTimeout(tryIP,500)})();
 document.addEventListener("change",async e=>{const i=e.target;if(!i.dataset||!i.dataset.ipk)return;const f=i.files&&i.files[0];if(!f)return;const k=i.dataset.ipk;
- try{const b=await compress(f);const thumb=await thumbOf(b,160,.7);await db.collection("itemPhotos").doc(encodeURIComponent(k)).set({thumb:thumb,name:k,t:Date.now()});IP[k]=thumb;const o=document.getElementById("stkO");if(o)o.remove();stkDetail(k);render()}
- catch(err){alert("ছবি সেভ হয়নি")}
+ try{const b=await compress(f);const thumb=await thumbOf(b,160,.7);await db.collection("photos").doc("item_"+encodeURIComponent(k)).set({kind:"item",thumb:thumb,name:k,t:Date.now()});IP[k]=thumb;const o=document.getElementById("stkO");if(o)o.remove();stkDetail(k);render()}
+ catch(err){alert("ছবি সেভ হয়নি: "+((err&&(err.code||err.message))||""))}
 });
 function stkRows(){const TH=itemThumbs();const bn=L==="bn",lab=stkLab(),col={in:"#16a34a",low:"#f59e0b",out:"#dc2626"},q=sq.trim().toLowerCase();
  const show=stkInfo().filter(x=>(q===""||x.n.toLowerCase().includes(q))&&(sfl==="all"||(sfl==="best"?x.pct>=50:x.st===sfl)));
