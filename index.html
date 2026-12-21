@@ -216,7 +216,34 @@ function stkInfo(){const E=allE(),r=qtyTable(E),th=thr(),cost={};
  return r.map(x=>{const c=cost[x.n.trim().toLowerCase()],per=c&&c.q?c.a/c.q:0,left=x.b-x.s,pct=x.b?Math.round(x.s/x.b*100):0,st=left<=0?"out":left<=th?"low":"in";return {...x,per,left,pct,st,val:Math.max(0,left)*per}})}
 function stkRows(){const bn=L==="bn",lab=stkLab(),col={in:"#16a34a",low:"#f59e0b",out:"#dc2626"},q=sq.trim().toLowerCase();
  const show=stkInfo().filter(x=>(q===""||x.n.toLowerCase().includes(q))&&(sfl==="all"||(sfl==="best"?x.pct>=50:x.st===sfl)));
- return show.length?show.map(x=>`<div class="pcard"><div class="pth">${esc(x.n.charAt(0))}</div><div class="pinf"><div class="prow"><b class="pn">${esc(x.n)}</b><span class="pbadge" style="background:${col[x.st]}">${lab[x.st]}</span></div><div class="pst"><div><div class="k">${bn?"কেনা":"Bought"}</div><b>${x.b}</b></div><div><div class="k">${bn?"বিক্রি":"Sold"}</div><b class="pos">${x.s}</b></div><div><div class="k">${bn?"স্টক":"In stock"}</div><b style="color:${col[x.st]}">${x.left}</b></div></div><div class="pbar"><span style="width:${Math.min(100,x.pct)}%;background:${col[x.st]}"></span></div><div class="pfoot"><small class="note">${bn?"দাম":"Value"}: ${fmt(x.val)}</small><small style="color:${col[x.st]};font-weight:700">${x.pct}% ${bn?"বিক্রি":"sold"}</small></div></div></div>`).join(""):`<p class="note">${t("none")}</p>`}
+ return show.length?show.map(x=>`<div class="pcard" data-stk="${esc(x.n)}" style="cursor:pointer"><div class="pth">${esc(x.n.charAt(0))}</div><div class="pinf"><div class="prow"><b class="pn">${esc(x.n)}</b><span class="pbadge" style="background:${col[x.st]}">${lab[x.st]}</span></div><div class="pst"><div><div class="k">${bn?"কেনা":"Bought"}</div><b>${x.b}</b></div><div><div class="k">${bn?"বিক্রি":"Sold"}</div><b class="pos">${x.s}</b></div><div><div class="k">${bn?"স্টক":"In stock"}</div><b style="color:${col[x.st]}">${x.left}</b></div></div><div class="pbar"><span style="width:${Math.min(100,x.pct)}%;background:${col[x.st]}"></span></div><div class="pfoot"><small class="note">${bn?"দাম":"Value"}: ${fmt(x.val)}</small><small style="color:${col[x.st]};font-weight:700">${x.pct}% ${bn?"বিক্রি":"sold"}</small></div></div></div>`).join(""):`<p class="note">${t("none")}</p>`}
+function stkDetail(name){
+ const bn=L==="bn",E=allE(),k=String(name).trim().toLowerCase();
+ const it=stkInfo().find(x=>x.n.trim().toLowerCase()===k);
+ if(!it)return;
+ let boughtAmt=0,soldTaka=0;
+ E.forEach(e=>{if(!e.item||e.item.trim().toLowerCase()!==k)return;if(e.type==="purchase")boughtAmt+=+e.amt||0;else if(isS(e.type))soldTaka+=+e.amt||0});
+ const per=it.per,cost=it.s*per,profit=soldTaka-cost,stockVal=Math.max(0,it.left)*per;
+ const row=(l,v,c)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd)"><span>${l}</span><b style="${c?'color:'+c:''}">${v}</b></div>`;
+ const o=document.createElement("div");o.id="stkO";
+ o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:flex;align-items:flex-end;justify-content:center";
+ o.innerHTML=`<div style="background:var(--card);color:var(--tx);width:100%;max-width:430px;border-radius:20px 20px 0 0;padding:16px 18px 24px;max-height:85vh;overflow:auto">
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">${esc(it.n)}</b><button class="s" id="stkX">✕</button></div>
+ ${row(bn?"কেনা পিস":"Bought pcs",it.b)}
+ ${row(bn?"মোট কেনা টাকা":"Total bought (৳)",fmt(boughtAmt))}
+ ${row(bn?"প্রতি পিস কেনা দাম":"Cost per pc",fmt(per))}
+ ${row(bn?"বিক্রি পিস":"Sold pcs",it.s)}
+ ${row(bn?"মোট বিক্রি টাকা":"Sold (৳)",fmt(soldTaka),"var(--gr)")}
+ ${row(bn?"বিক্রির খরচ (কেনা দামে)":"Cost of sold",fmt(cost))}
+ ${row(bn?"লাভ / ক্ষতি":"Profit / loss",(profit>=0?"+":"")+fmt(profit),profit>=0?"var(--gr)":"var(--rd)")}
+ ${row(bn?"বাকি স্টক":"In stock",it.left+" pcs")}
+ ${row(bn?"স্টকের টাকা (কেনা দামে)":"Stock value (cost)",fmt(stockVal))}
+ </div>`;
+ document.body.appendChild(o);
+ o.addEventListener("click",ev=>{if(ev.target===o)o.remove()});
+ o.querySelector("#stkX").onclick=()=>o.remove();
+}
+document.addEventListener("click",e=>{const c=e.target.closest(".pcard[data-stk]");if(c)stkDetail(c.dataset.stk)});
 function stockV(){const bn=L==="bn",th=thr(),info=stkInfo(),lab=stkLab();
  const totPcs=info.reduce((a,x)=>a+Math.max(0,x.left),0),totVal=info.reduce((a,x)=>a+x.val,0);
  const cfg=`<div class="card"><label>⚠️ ${t("thr")}</label><input id="thr" type="number" inputmode="numeric" min="0" value="${th}"></div>`;
