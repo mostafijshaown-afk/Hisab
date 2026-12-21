@@ -120,6 +120,32 @@ nav button.fabc.on::after{display:none}
 .sf-seg button.on{background:#F52B2B;color:#fff}
 .sf-save{width:100%;padding:14px;border:0;border-radius:12px;background:#FF7A00;color:#fff;font-weight:900;font-size:16px;margin-top:12px}
 .sf-buy{width:100%;padding:14px;border:0;border-radius:12px;background:#F52B2B;color:#fff;font-weight:900;font-size:16px;margin-top:8px}
+.gr{display:flex;align-items:center;gap:12px;margin:4px 0 14px}
+.gr-av{width:48px;height:48px;border-radius:50%;object-fit:cover}
+.gr-s{font-size:13px;color:var(--mu)}
+.gr-n{font-size:20px;font-weight:800}
+.hero2{background:linear-gradient(135deg,#16a34a,#0f7a3a);color:#fff;border-radius:22px;padding:18px;margin-bottom:12px;box-shadow:0 12px 28px rgba(22,163,74,.3)}
+.h2k{font-size:13px;opacity:.9}
+.h2v{font-size:34px;font-weight:800;margin:6px 0 4px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.h2s{font-size:12px;opacity:.85}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.kpi .k{font-size:12px;color:var(--mu)}
+.kpi .v{font-size:16px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.ph small{color:var(--mu);font-size:12px}
+.bar-row{margin:10px 0}
+.bl{display:flex;justify-content:space-between;font-size:14px}
+.bt{height:8px;border-radius:8px;background:var(--bd);overflow:hidden;margin-top:6px}
+.bt span{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#15803d);border-radius:8px}
+.tx{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.tx:last-child{border-bottom:0}
+.tx-i{width:38px;height:38px;border-radius:12px;background:var(--ac2);display:flex;align-items:center;justify-content:center;font-size:17px;flex:0 0 auto}
+.tx-m{flex:1;min-width:0}
+.tx-m b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tx-m small{color:var(--mu);font-size:12px}
+.tx>b{font-variant-numeric:tabular-nums;white-space:nowrap}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -186,15 +212,27 @@ function barChart(){
 function dash(){
  const bn=L==="bn",E=allE(),c=calc(E),[g,o]=dues(),r=qtyTable(E),cost={},th=thr();
  E.forEach(e=>{if(e.type==="purchase"&&e.item&&(+e.qty)>0){const k=e.item.trim().toLowerCase();cost[k]=cost[k]||{a:0,q:0};cost[k].a+=(+e.amt)||0;cost[k].q+=+e.qty}});
- let stockPcs=0,stockVal=0,lowN=0;
- r.forEach(x=>{const left=x.b-x.s,cc=cost[x.n.trim().toLowerCase()],per=cc&&cc.q?cc.a/cc.q:0;if(left>0){stockPcs+=left;stockVal+=left*per}if(left<=th)lowN++});
- const worth=stockVal+c.cash+c.bank+g-o;
+ let stockVal=0,soldCost=0;const items=[];
+ r.forEach(x=>{const left=x.b-x.s,cc=cost[x.n.trim().toLowerCase()],per=cc&&cc.q?cc.a/cc.q:0;if(left>0)stockVal+=left*per;soldCost+=x.s*per;items.push({n:x.n,v:Math.max(0,left)*per})});
+ const worth=stockVal+c.cash+c.bank+g-o,profit=c.sales-soldCost;
  const cur=(sel&&books[sel])?sel:me;
  const pick=names().map(([u,b])=>`<button class="chip${u===cur?' on':''}" data-p="${u}">${esc(b.name)}</button>`).join("");
- return `<div class="sec-h">📈 ${bn?"মাসিক বিক্রি":"Monthly sales"}</div><div class="card">${barChart()}</div>`+
- `<div class="card"><b>💰 টাকা কোথায়</b></div><div class="card"><b>🤝 বাকির হিসাব</b></div>`+
- `<div class="sec-h">${bn?"একজনের হিসাব দেখুন":"View one person"}</div><div class="chips">${pick}</div>`+
- (books[cur]?card(calc(books[cur].entries||[]),"👤 "+esc(books[cur].name||"")):"")
+ const nm=(myUser&&myUser.name)||(books[me]&&books[me].name)||"",ph=(myUser&&myUser.photo)||"";
+ const hr=new Date().getHours(),gm=bn?(hr<12?"সুপ্রভাত":hr<17?"শুভ দুপুর":"শুভ সন্ধ্যা"):(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening");
+ const top=items.filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,5),topMax=Math.max(1,...top.map(x=>x.v));
+ const tx=E.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0)).slice(0,5);
+ const txRow=en=>{const plus=isS(en.type)||en.type==="recv",minus=en.type==="purchase"||en.type==="expense"||en.type==="pay";
+  const ic=(lbl(en.type).split(" ")[0])||"•",title=en.item||lbl(en.type).replace(/^\S+\s/,"");
+  return `<div class="tx"><div class="tx-i">${ic}</div><div class="tx-m"><b>${esc(title)}</b><small>${esc(en.date||"")} · ${esc(en.pname||"")}</small></div><b class="${plus?'pos':minus?'neg':''}">${plus?"+":minus?"−":""}${fmt(+en.amt||0)}</b></div>`};
+ return `<div class="gr">${ph?`<img class="gr-av" src="${esc(ph)}" alt="">`:""}<div><div class="gr-s">${gm},</div><div class="gr-n">${esc(nm)}</div></div></div>`
+ +`<div class="hero2"><div class="h2k">${bn?"মোট ব্যবসার মূল্য (আনুমানিক)":"Total business value (approx.)"}</div><div class="h2v">${fmt(worth)}</div><div class="h2s">${bn?"ক্যাশ + ব্যাংক + মাল + পাওনা − দেনা":"Cash + bank + stock + receivable − payable"}</div></div>`
+ +`<div class="kpis"><div class="kpi"><div class="k">${bn?"মোট বিক্রি":"Sales"}</div><div class="v">${fmt(c.sales)}</div></div><div class="kpi"><div class="k">${bn?"লাভ":"Profit"}</div><div class="v ${profit>=0?'pos':'neg'}">${fmt(profit)}</div></div><div class="kpi"><div class="k">${bn?"মালের দাম":"Stock value"}</div><div class="v">${fmt(stockVal)}</div></div></div>`
+ +`<div class="panel"><div class="ph"><b>${bn?"মাসিক বিক্রি":"Monthly sales"}</b><small>${bn?"শেষ ৬ মাস":"Last 6 months"}</small></div>${barChart()}</div>`
+ +`<div class="panel"><div class="ph"><b>${bn?"সবচেয়ে বেশি মালের দাম":"Top stock value"}</b></div>${top.length?top.map(x=>`<div class="bar-row"><div class="bl"><span>${esc(x.n)}</span><b>${fmt(x.v)}</b></div><div class="bt"><span style="width:${Math.round(x.v/topMax*100)}%"></span></div></div>`).join(""):`<p class="note">${t("none")}</p>`}</div>`
+ +`<div class="panel"><div class="ph"><b>${bn?"সাম্প্রতিক লেনদেন":"Recent transactions"}</b></div>${tx.length?tx.map(txRow).join(""):`<p class="note">${t("none")}</p>`}</div>`
+ +`<div class="card"><b>💰 টাকা কোথায়</b></div><div class="card"><b>🤝 বাকির হিসাব</b></div>`
+ +`<div class="sec-h">${bn?"একজনের হিসাব দেখুন":"View one person"}</div><div class="chips">${pick}</div>`
+ +(books[cur]?card(calc(books[cur].entries||[]),"👤 "+esc(books[cur].name||"")):"")
 }
 function qtyTable(E){const m={};E.forEach(e=>{if(!e.item)return;const k=e.item.trim().toLowerCase();m[k]=m[k]||{n:e.item.trim(),b:0,s:0};const q=+e.qty||0;if(e.type==="purchase")m[k].b+=q;else if(isS(e.type))m[k].s+=q});return Object.values(m).sort((a,b)=>a.n.localeCompare(b.n))}
 const thr=()=>{try{const v=localStorage.getItem("hlow");return v===null||v===""?5:(parseInt(v)||0)}catch(e){return 5}};
