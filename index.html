@@ -145,6 +145,8 @@ nav button.fabc.on::after{display:none}
 .tx-m small{color:var(--mu);font-size:12px}
 .tx>b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pth img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.tx-i{overflow:hidden;padding:0}
+.tx-i img{width:100%;height:100%;max-width:100%;object-fit:cover;border-radius:12px;display:block}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -223,7 +225,7 @@ function dash(){
  const tx=E.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0)).slice(0,5);
  const txRow=en=>{const plus=isS(en.type)||en.type==="recv",minus=en.type==="purchase"||en.type==="expense"||en.type==="pay";
   const LBLS={sale_retail:bn?"খুচরা বিক্রি":"Retail sale",sale_wholesale:bn?"পাইকারি বিক্রি":"Wholesale sale",purchase:bn?"মাল কেনা":"Purchase",expense:bn?"অন্যান্য খরচ":"Other expense",deposit:bn?"ব্যাংকে জমা":"Deposit",withdraw:bn?"ব্যাংক থেকে তোলা":"Withdraw",recv:bn?"বাকি টাকা পেলাম":"Due received",pay:bn?"বাকি টাকা দিলাম":"Due paid"};const TXI={sale_retail:"🛍️",sale_wholesale:"📦",purchase:"🛒",expense:"💸",deposit:"🏦",withdraw:"🏧",recv:"🤝",pay:"🤝",opening:"🏁"};const TXL={opening:bn?"শুরুর টাকা":"Opening balance"};const ic=TXI[en.type]||"•",title=en.item||TXL[en.type]||(LBLS[en.type]||en.type);
-  return `<div class="tx"><div class="tx-i">${(en.item&&TI[en.item.trim().toLowerCase()])?`<img src="${TI[en.item.trim().toLowerCase()]}" alt="">`:ic}</div><div class="tx-m"><b>${esc(title)}</b><small>${esc(en.date||"")} · ${esc(en.pname||"")}</small></div><b class="${plus?'pos':minus?'neg':''}">${plus?"+":minus?"−":""}${fmt(+en.amt||0)}</b></div>`};
+  return `<div class="tx"><div class="tx-i" style="width:38px;height:38px;min-width:38px;overflow:hidden;padding:0;position:relative">${(en.item&&TI[en.item.trim().toLowerCase()])?`<img src="${TI[en.item.trim().toLowerCase()]}" alt="" style="width:38px;height:38px;max-width:38px;max-height:38px;object-fit:cover;border-radius:12px;display:block;position:static;margin:0">`:ic}</div><div class="tx-m"><b>${esc(title)}</b><small>${esc(en.date||"")} · ${esc(en.pname||"")}</small></div><b class="${plus?'pos':minus?'neg':''}">${plus?"+":minus?"−":""}${fmt(+en.amt||0)}</b></div>`};
  return `<div class="gr">${ph?`<img class="gr-av" src="${esc(ph)}" alt="">`:""}<div><div class="gr-s">${gm},</div><div class="gr-n">${esc(nm)}</div></div></div>`
  +`<div class="hero2"><div class="h2k">${bn?"মোট ব্যবসার মূল্য (আনুমানিক)":"Total business value (approx.)"}</div><div class="h2v">${fmt(worth)}</div><div class="h2s">${bn?"ক্যাশ + ব্যাংক + মাল + পাওনা − দেনা":"Cash + bank + stock + receivable − payable"}</div></div>`
  +`<div class="kpis"><div class="kpi"><div class="k">${bn?"মোট বিক্রি":"Sales"}</div><div class="v">${fmt(c.sales)}</div></div><div class="kpi"><div class="k">${bn?"লাভ":"Profit"}</div><div class="v ${profit>=0?'pos':'neg'}">${fmt(profit)}</div></div><div class="kpi"><div class="k">${bn?"মালের দাম":"Stock value"}</div><div class="v">${fmt(stockVal)}</div></div></div>`
