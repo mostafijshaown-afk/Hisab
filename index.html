@@ -4,8 +4,6 @@
 <title>Clothing Faster Business</title>
 <style>
 :root{--bg:#f3f6f4;--card:#ffffff;--tx:#0f2a1d;--mu:#6b7b72;--bd:#e4ebe7;--ac:#16a34a;--ac2:#e8f7ee;--rd:#dc2626;--gr:#16a34a;color-scheme:light;box-sizing:border-box}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1410;--card:#131f19;--tx:#e6f2ea;--mu:#8aa097;--bd:#22332b;--ac:#22c55e;--ac2:#0f2b1d;--rd:#f87171;--gr:#4ade80;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0b1410;--card:#131f19;--tx:#e6f2ea;--mu:#8aa097;--bd:#22332b;--ac:#22c55e;--ac2:#0f2b1d;--rd:#f87171;--gr:#4ade80;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:0}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 "Noto Sans Bengali","Hind Siliguri",system-ui,-apple-system,sans-serif;padding-bottom:96px}
@@ -146,6 +144,7 @@ nav button.fabc.on::after{display:none}
 .tx-m b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tx-m small{color:var(--mu);font-size:12px}
 .tx>b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pth img{width:100%;height:100%;object-fit:cover;border-radius:14px}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -252,9 +251,9 @@ function stkLab(){const bn=L==="bn";return {all:bn?"সব":"All",in:bn?"স্�
 function stkInfo(){const E=allE(),r=qtyTable(E),th=thr(),cost={};
  E.forEach(e=>{if(e.type==="purchase"&&e.item&&(+e.qty)>0){const k=e.item.trim().toLowerCase();cost[k]=cost[k]||{a:0,q:0};cost[k].a+=(+e.amt)||0;cost[k].q+=+e.qty}});
  return r.map(x=>{const c=cost[x.n.trim().toLowerCase()],per=c&&c.q?c.a/c.q:0,left=x.b-x.s,pct=x.b?Math.round(x.s/x.b*100):0,st=left<=0?"out":left<=th?"low":"in";return {...x,per,left,pct,st,val:Math.max(0,left)*per}})}
-function stkRows(){const bn=L==="bn",lab=stkLab(),col={in:"#16a34a",low:"#f59e0b",out:"#dc2626"},q=sq.trim().toLowerCase();
+function stkRows(){const TH={};allE().forEach(e=>{if(e.type==="purchase"&&e.item&&e.thumb)TH[e.item.trim().toLowerCase()]=e.thumb});const bn=L==="bn",lab=stkLab(),col={in:"#16a34a",low:"#f59e0b",out:"#dc2626"},q=sq.trim().toLowerCase();
  const show=stkInfo().filter(x=>(q===""||x.n.toLowerCase().includes(q))&&(sfl==="all"||(sfl==="best"?x.pct>=50:x.st===sfl)));
- return show.length?show.map(x=>`<div class="pcard" data-stk="${esc(x.n)}" style="cursor:pointer"><div class="pth">${esc(x.n.charAt(0))}</div><div class="pinf"><div class="prow"><b class="pn">${esc(x.n)}</b><span class="pbadge" style="background:${col[x.st]}">${lab[x.st]}</span></div><div class="pst"><div><div class="k">${bn?"কেনা":"Bought"}</div><b>${x.b}</b></div><div><div class="k">${bn?"বিক্রি":"Sold"}</div><b class="pos">${x.s}</b></div><div><div class="k">${bn?"স্টক":"In stock"}</div><b style="color:${col[x.st]}">${x.left}</b></div></div><div class="pbar"><span style="width:${Math.min(100,x.pct)}%;background:${col[x.st]}"></span></div><div class="pfoot"><small class="note">${bn?"দাম":"Value"}: ${fmt(x.val)}</small><small style="color:${col[x.st]};font-weight:700">${x.pct}% ${bn?"বিক্রি":"sold"}</small></div></div></div>`).join(""):`<p class="note">${t("none")}</p>`}
+ return show.length?show.map(x=>`<div class="pcard" data-stk="${esc(x.n)}" style="cursor:pointer"><div class="pth">${TH[x.n.trim().toLowerCase()]?`<img src="${TH[x.n.trim().toLowerCase()]}" alt="">`:esc(x.n.charAt(0))}</div><div class="pinf"><div class="prow"><b class="pn">${esc(x.n)}</b><span class="pbadge" style="background:${col[x.st]}">${lab[x.st]}</span></div><div class="pst"><div><div class="k">${bn?"কেনা":"Bought"}</div><b>${x.b}</b></div><div><div class="k">${bn?"বিক্রি":"Sold"}</div><b class="pos">${x.s}</b></div><div><div class="k">${bn?"স্টক":"In stock"}</div><b style="color:${col[x.st]}">${x.left}</b></div></div><div class="pbar"><span style="width:${Math.min(100,x.pct)}%;background:${col[x.st]}"></span></div><div class="pfoot"><small class="note">${bn?"দাম":"Value"}: ${fmt(x.val)}</small><small style="color:${col[x.st]};font-weight:700">${x.pct}% ${bn?"বিক্রি":"sold"}</small></div></div></div>`).join(""):`<p class="note">${t("none")}</p>`}
 function stkDetail(name){
  const bn=L==="bn",E=allE(),k=String(name).trim().toLowerCase();
  const it=stkInfo().find(x=>x.n.trim().toLowerCase()===k);
