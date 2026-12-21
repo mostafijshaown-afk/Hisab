@@ -209,6 +209,7 @@ function barChart(){
  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="monthly sales">${bars}</svg>`;
 }
 function dash(){
+ const TI=itemThumbs();
  const bn=L==="bn",E=allE(),c=calc(E),[g,o]=dues(),r=qtyTable(E),cost={},th=thr();
  E.forEach(e=>{if(e.type==="purchase"&&e.item&&(+e.qty)>0){const k=e.item.trim().toLowerCase();cost[k]=cost[k]||{a:0,q:0};cost[k].a+=(+e.amt)||0;cost[k].q+=+e.qty}});
  let stockVal=0,soldCost=0;const items=[];
@@ -221,8 +222,8 @@ function dash(){
  const top=items.filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,5),topMax=Math.max(1,...top.map(x=>x.v));
  const tx=E.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0)).slice(0,5);
  const txRow=en=>{const plus=isS(en.type)||en.type==="recv",minus=en.type==="purchase"||en.type==="expense"||en.type==="pay";
-  const ic=(lbl(en.type).split(" ")[0])||"•",title=en.item||lbl(en.type).replace(/^\S+\s/,"");
-  return `<div class="tx"><div class="tx-i">${ic}</div><div class="tx-m"><b>${esc(title)}</b><small>${esc(en.date||"")} · ${esc(en.pname||"")}</small></div><b class="${plus?'pos':minus?'neg':''}">${plus?"+":minus?"−":""}${fmt(+en.amt||0)}</b></div>`};
+  const LBLS={sale_retail:bn?"খুচরা বিক্রি":"Retail sale",sale_wholesale:bn?"পাইকারি বিক্রি":"Wholesale sale",purchase:bn?"মাল কেনা":"Purchase",expense:bn?"অন্যান্য খরচ":"Other expense",deposit:bn?"ব্যাংকে জমা":"Deposit",withdraw:bn?"ব্যাংক থেকে তোলা":"Withdraw",recv:bn?"বাকি টাকা পেলাম":"Due received",pay:bn?"বাকি টাকা দিলাম":"Due paid"};const TXI={sale_retail:"🛍️",sale_wholesale:"📦",purchase:"🛒",expense:"💸",deposit:"🏦",withdraw:"🏧",recv:"🤝",pay:"🤝",opening:"🏁"};const TXL={opening:bn?"শুরুর টাকা":"Opening balance"};const ic=TXI[en.type]||"•",title=en.item||TXL[en.type]||(LBLS[en.type]||en.type);
+  return `<div class="tx"><div class="tx-i">${(en.item&&TI[en.item.trim().toLowerCase()])?`<img src="${TI[en.item.trim().toLowerCase()]}" alt="">`:ic}</div><div class="tx-m"><b>${esc(title)}</b><small>${esc(en.date||"")} · ${esc(en.pname||"")}</small></div><b class="${plus?'pos':minus?'neg':''}">${plus?"+":minus?"−":""}${fmt(+en.amt||0)}</b></div>`};
  return `<div class="gr">${ph?`<img class="gr-av" src="${esc(ph)}" alt="">`:""}<div><div class="gr-s">${gm},</div><div class="gr-n">${esc(nm)}</div></div></div>`
  +`<div class="hero2"><div class="h2k">${bn?"মোট ব্যবসার মূল্য (আনুমানিক)":"Total business value (approx.)"}</div><div class="h2v">${fmt(worth)}</div><div class="h2s">${bn?"ক্যাশ + ব্যাংক + মাল + পাওনা − দেনা":"Cash + bank + stock + receivable − payable"}</div></div>`
  +`<div class="kpis"><div class="kpi"><div class="k">${bn?"মোট বিক্রি":"Sales"}</div><div class="v">${fmt(c.sales)}</div></div><div class="kpi"><div class="k">${bn?"লাভ":"Profit"}</div><div class="v ${profit>=0?'pos':'neg'}">${fmt(profit)}</div></div><div class="kpi"><div class="k">${bn?"মালের দাম":"Stock value"}</div><div class="v">${fmt(stockVal)}</div></div></div>`
@@ -251,7 +252,14 @@ function stkLab(){const bn=L==="bn";return {all:bn?"সব":"All",in:bn?"স্�
 function stkInfo(){const E=allE(),r=qtyTable(E),th=thr(),cost={};
  E.forEach(e=>{if(e.type==="purchase"&&e.item&&(+e.qty)>0){const k=e.item.trim().toLowerCase();cost[k]=cost[k]||{a:0,q:0};cost[k].a+=(+e.amt)||0;cost[k].q+=+e.qty}});
  return r.map(x=>{const c=cost[x.n.trim().toLowerCase()],per=c&&c.q?c.a/c.q:0,left=x.b-x.s,pct=x.b?Math.round(x.s/x.b*100):0,st=left<=0?"out":left<=th?"low":"in";return {...x,per,left,pct,st,val:Math.max(0,left)*per}})}
-function stkRows(){const TH={};allE().forEach(e=>{if(e.type==="purchase"&&e.item&&e.thumb)TH[e.item.trim().toLowerCase()]=e.thumb});const bn=L==="bn",lab=stkLab(),col={in:"#16a34a",low:"#f59e0b",out:"#dc2626"},q=sq.trim().toLowerCase();
+var IP={};
+function itemThumbs(){const m={};allE().slice().sort((a,b)=>(a.t||0)-(b.t||0)).forEach(e=>{if(e.item&&e.thumb)m[e.item.trim().toLowerCase()]=e.thumb});Object.keys(IP).forEach(k=>{m[k]=IP[k]});return m}
+(function tryIP(){if(window.__ipl)return;if(typeof db!=="undefined"&&db&&typeof render==="function"){window.__ipl=1;db.collection("itemPhotos").onSnapshot(s=>{IP={};s.docs.forEach(d=>{IP[decodeURIComponent(d.id)]=(d.data()||{}).thumb});render()},()=>{})}else setTimeout(tryIP,500)})();
+document.addEventListener("change",async e=>{const i=e.target;if(!i.dataset||!i.dataset.ipk)return;const f=i.files&&i.files[0];if(!f)return;const k=i.dataset.ipk;
+ try{const b=await compress(f);const thumb=await thumbOf(b,160,.7);await db.collection("itemPhotos").doc(encodeURIComponent(k)).set({thumb:thumb,name:k,t:Date.now()});IP[k]=thumb;const o=document.getElementById("stkO");if(o)o.remove();stkDetail(k);render()}
+ catch(err){alert("ছবি সেভ হয়নি")}
+});
+function stkRows(){const TH=itemThumbs();const bn=L==="bn",lab=stkLab(),col={in:"#16a34a",low:"#f59e0b",out:"#dc2626"},q=sq.trim().toLowerCase();
  const show=stkInfo().filter(x=>(q===""||x.n.toLowerCase().includes(q))&&(sfl==="all"||(sfl==="best"?x.pct>=50:x.st===sfl)));
  return show.length?show.map(x=>`<div class="pcard" data-stk="${esc(x.n)}" style="cursor:pointer"><div class="pth">${TH[x.n.trim().toLowerCase()]?`<img src="${TH[x.n.trim().toLowerCase()]}" alt="">`:esc(x.n.charAt(0))}</div><div class="pinf"><div class="prow"><b class="pn">${esc(x.n)}</b><span class="pbadge" style="background:${col[x.st]}">${lab[x.st]}</span></div><div class="pst"><div><div class="k">${bn?"কেনা":"Bought"}</div><b>${x.b}</b></div><div><div class="k">${bn?"বিক্রি":"Sold"}</div><b class="pos">${x.s}</b></div><div><div class="k">${bn?"স্টক":"In stock"}</div><b style="color:${col[x.st]}">${x.left}</b></div></div><div class="pbar"><span style="width:${Math.min(100,x.pct)}%;background:${col[x.st]}"></span></div><div class="pfoot"><small class="note">${bn?"দাম":"Value"}: ${fmt(x.val)}</small><small style="color:${col[x.st]};font-weight:700">${x.pct}% ${bn?"বিক্রি":"sold"}</small></div></div></div>`).join(""):`<p class="note">${t("none")}</p>`}
 function stkDetail(name){
@@ -261,11 +269,13 @@ function stkDetail(name){
  let boughtAmt=0,soldTaka=0;
  E.forEach(e=>{if(!e.item||e.item.trim().toLowerCase()!==k)return;if(e.type==="purchase")boughtAmt+=+e.amt||0;else if(isS(e.type))soldTaka+=+e.amt||0});
  const per=it.per,cost=it.s*per,profit=soldTaka-cost,stockVal=Math.max(0,it.left)*per;
+ const ph=itemThumbs()[k]||"";
  const row=(l,v,c)=>`<div style="display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--bd)"><span>${l}</span><b style="${c?'color:'+c:''}">${v}</b></div>`;
  const o=document.createElement("div");o.id="stkO";
  o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:90;display:flex;align-items:flex-end;justify-content:center";
  o.innerHTML=`<div style="background:var(--card);color:var(--tx);width:100%;max-width:430px;border-radius:20px 20px 0 0;padding:16px 18px 24px;max-height:85vh;overflow:auto">
  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b style="font-size:17px">${esc(it.n)}</b><button class="s" id="stkX">✕</button></div>
+ <div style="display:flex;gap:12px;align-items:center;margin-bottom:8px">${ph?`<img src="${ph}" alt="" style="width:64px;height:64px;border-radius:12px;object-fit:cover">`:`<div style="width:64px;height:64px;border-radius:12px;background:var(--ac2)"></div>`}<label class="s" style="cursor:pointer">📷 ${ph?"ছবি বদলান":"ছবি যোগ করুন"}<input type="file" accept="image/*" data-ipk="${esc(k)}" style="display:none"></label></div>
  ${row(bn?"কেনা পিস":"Bought pcs",it.b)}
  ${row(bn?"মোট কেনা টাকা":"Total bought (৳)",fmt(boughtAmt))}
  ${row(bn?"প্রতি পিস কেনা দাম":"Cost per pc",fmt(per))}
@@ -656,6 +666,25 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
   });
   return box.innerHTML;
  };
+})();
+</script>
+<script>
+/* show the role words in English on screen: মালিক → Owner, কর্মচারী → Employee (also in alerts and placeholders) */
+(function(){
+ var RX=[[/কর্মচারীদের/g,"Employees-এর"],[/কর্মচারীর/g,"Employee-এর"],[/কর্মচারী/g,"Employee"],[/মালিকের/g,"Owner-এর"],[/মালিক/g,"Owner"]];
+ var TEST=/কর্মচারী|মালিক/;
+ function fix(s){RX.forEach(function(p){s=s.replace(p[0],p[1])});return s}
+ function run(){
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,list=[];
+  while((n=w.nextNode())){if(TEST.test(n.nodeValue))list.push(n)}
+  list.forEach(function(n){n.nodeValue=fix(n.nodeValue)});
+  document.querySelectorAll("[placeholder]").forEach(function(e){var v=e.getAttribute("placeholder")||"";if(TEST.test(v))e.setAttribute("placeholder",fix(v))});
+ }
+ var busy=false,tm=null;
+ new MutationObserver(function(){if(busy)return;clearTimeout(tm);tm=setTimeout(function(){busy=true;run();busy=false},30)})
+  .observe(document.body,{childList:true,subtree:true,characterData:true});
+ ["alert","confirm","prompt"].forEach(function(f){var o=window[f];window[f]=function(m,d){if(m)m=fix(String(m));return o.call(window,m,d)}});
+ setTimeout(run,300);
 })();
 </script>
 </body></html>
