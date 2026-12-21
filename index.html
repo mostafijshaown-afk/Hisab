@@ -54,6 +54,54 @@ a{color:var(--ac);text-decoration:none;font-weight:600}
 .phc{display:block;position:relative;width:110px;margin:8px auto;cursor:pointer}
 .phc span{position:absolute;right:0;bottom:0;background:var(--ac);color:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.2)}
 @media (min-width:600px){main{padding:20px}}
+.hero{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-radius:22px;padding:18px;margin-bottom:14px;box-shadow:0 10px 24px rgba(22,163,74,.28)}
+.hero .k{color:#d1fae5;font-size:13px}
+.hero .big{font-size:32px;font-weight:800;margin:4px 0 6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.hero .sub{color:#d1fae5;font-size:12px}
+.sec-h{font-weight:800;font-size:16px;margin:16px 2px 8px}
+.line{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bd)}
+.line:last-child{border-bottom:0}
+.line small{display:block;color:var(--mu);font-size:12px}
+.line b{font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mini{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px}
+.mini .v{font-size:18px}
+.sbg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sbg .v{font-size:18px}
+.sbg small{font-size:12px;color:var(--mu);font-weight:500}
+#sq{margin:0 0 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;background:var(--card);border:1px solid var(--bd);color:var(--tx)}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pcard{display:flex;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.pth{width:74px;height:86px;border-radius:14px;background:linear-gradient(135deg,var(--ac2),var(--bd));color:var(--ac);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;flex:0 0 auto}
+.pinf{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.pn{font-size:15px;line-height:1.3}
+.pbadge{font-size:11px;color:#fff;padding:3px 9px;border-radius:999px;font-weight:700;white-space:nowrap}
+.pst{display:flex;gap:16px}
+.pst b{font-size:16px;font-variant-numeric:tabular-nums}
+.pbar{height:6px;border-radius:6px;background:var(--bd);overflow:hidden}
+.pbar span{display:block;height:100%;border-radius:6px}
+.pfoot{display:flex;justify-content:space-between;align-items:center;margin-top:2px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:18px}
+.brand small{display:block;color:#bbf7d0;font-size:12px;font-weight:600}
+.logo{width:40px;height:40px;border-radius:50%;background:#fff;color:#0f5132;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;flex:0 0 auto}
+header .hr{display:flex;align-items:center;gap:8px}
+.hav{width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.6)}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;justify-content:space-around;align-items:center;background:var(--card);border:0;border-top:1px solid var(--bd);border-radius:0;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 20px rgba(0,0,0,.06);z-index:9;overflow:visible}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:1;min-width:0;border:0;border-radius:0;background:none;padding:4px 0;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;line-height:1.1;position:relative}
+nav button .ni{font-size:20px;line-height:1}
+nav button span:last-child{font-size:11px !important;font-weight:600 !important;display:block}
+nav button.on{color:var(--ac);font-weight:700}
+nav button.on::after{content:"";position:absolute;bottom:-8px;width:26px;height:3px;border-radius:3px;background:var(--ac)}
+nav button.fabc{flex:0 0 auto;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#15803d);color:#fff;margin-top:-26px;box-shadow:0 8px 20px rgba(22,163,74,.38);justify-content:center}
+nav button.fabc span:last-child{display:none}
+nav button.fabc .ni{font-size:26px;font-weight:900}
+nav button.fabc.on::after{display:none}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -64,7 +112,7 @@ a{color:var(--ac);text-decoration:none;font-weight:600}
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 </head><body>
-<header><h1 id="ttl"></h1><button class="s" id="lg"></button></header>
+<header><div class="brand"><div class="logo">CF</div><div><h1 id="ttl"></h1><small id="sub"></small></div></div><div class="hr"><button class="s" id="lg"></button><img id="hav" class="hav" alt="" style="display:none"></div></header>
 <main id="app"><p class="note">লোড হচ্ছে… / Loading…</p></main>
 <nav id="nav"></nav>
 <script>
@@ -109,8 +157,37 @@ const sm=e=>e?`${lbl(e.type)} ${fmt(e.amt)}${e.item?" · "+esc(e.item)+"×"+(e.q
 function card(c,label){const pr=c.sales-c.pur-c.exp;return `<div class="card"><div class="k">${label}</div><div class="v ${c.cash+c.bank>=0?'pos':'neg'}">${fmt(c.cash+c.bank)}</div><div class="grid" style="margin-top:8px"><div><div class="k">💵 ${t("cashBal")}</div><b>${fmt(c.cash)}</b></div><div><div class="k">🏦 ${t("bankBal")}</div><b>${fmt(c.bank)}</b></div><div><div class="k">🟢 ${t("sales")}</div><b>${fmt(c.sales)}</b></div><div><div class="k">🔴 ${t("pur")}</div><b>${fmt(c.pur)}</b></div><div><div class="k">💸 ${t("exp")}</div><b>${fmt(c.exp)}</b></div><div><div class="k">${t("profit")}</div><b class="${pr>=0?'pos':'neg'}">${fmt(pr)}</b></div></div></div>`}
 const names=()=>Object.entries(books).filter(([,b])=>b.name);
 function dues(){let g=0,o=0;const E=allE();allP().forEach(p=>{const b=balOf(E.filter(e=>e.party===p.id));if(b>0)g+=b;else o-=b});return [g,o]}
-function dash(){const cur=(sel&&books[sel])?sel:me,[g,o]=dues();
- return card(calc(allE()),"👥 "+t("both"))+`<div class="card note">🤝 ${t("totGet")}: <b class="pos">${fmt(g)}</b> · ${t("totGive")}: <b class="neg">${fmt(o)}</b></div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px">${names().map(([u,b])=>`<button data-p="${u}" style="flex:1;font-weight:700;${u===cur?'background:var(--ac);color:#fff;border-color:var(--ac)':''}">${esc(b.name)}</button>`).join("")}</div>`+(books[cur]?card(calc(books[cur].entries||[]),"👤 "+esc(books[cur].name||"")):"")}
+function barChart(){
+ const bn=L==="bn",now=new Date(),E=allE(),M=[];
+ for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");M.push({k,lb:d.toLocaleDateString(bn?"bn-BD":"en-GB",{month:"short"}),v:0})}
+ E.forEach(e=>{if(!isS(e.type))return;const m=M.find(x=>x.k===(e.date||"").slice(0,7));if(m)m.v+=+e.amt||0});
+ const mx=Math.max(1,...M.map(x=>x.v)),W=320,H=150,bw=34,gap=(W-bw*M.length)/M.length;
+ const bars=M.map((x,i)=>{const h=Math.round(x.v/mx*90),bx=i*(bw+gap)+gap/2;return `<rect x="${bx}" y="${110-h}" width="${bw}" height="${h}" rx="8" fill="${i===M.length-1?'#15803d':'#86efac'}"/><text x="${bx+bw/2}" y="${104-h}" text-anchor="middle" font-size="10" fill="#6b7b72">${x.v?Math.round(x.v/1000)+"k":""}</text><text x="${bx+bw/2}" y="130" text-anchor="middle" font-size="11" fill="#6b7b72">${esc(x.lb)}</text>`}).join("");
+ return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="monthly sales">${bars}</svg>`;
+}
+function dash(){
+ const bn=L==="bn",E=allE(),c=calc(E),[g,o]=dues(),r=qtyTable(E),cost={},th=thr();
+ E.forEach(e=>{if(e.type==="purchase"&&e.item&&(+e.qty)>0){const k=e.item.trim().toLowerCase();cost[k]=cost[k]||{a:0,q:0};cost[k].a+=(+e.amt)||0;cost[k].q+=+e.qty}});
+ let stockPcs=0,stockVal=0,lowN=0;
+ r.forEach(x=>{const left=x.b-x.s,cc=cost[x.n.trim().toLowerCase()],per=cc&&cc.q?cc.a/cc.q:0;if(left>0){stockPcs+=left;stockVal+=left*per}if(left<=th)lowN++});
+ const worth=stockVal+c.cash+c.bank+g-o;
+ const cur=(sel&&books[sel])?sel:me;
+ const pick=names().map(([u,b])=>`<button class="chip${u===cur?' on':''}" data-p="${u}">${esc(b.name)}</button>`).join("");
+ return `<div class="hero"><div class="k">${bn?"মোট ব্যবসার মূল্য (আনুমানিক)":"Total business worth (approx.)"}</div><div class="big">${fmt(worth)}</div><div class="sub">${bn?"স্টক + ক্যাশ + ব্যাংক + পাবো − দেব":"Stock + cash + bank + receivable − payable"}</div></div>`+
+ `<div class="sec-h">📈 ${bn?"মাসিক বিক্রি":"Monthly sales"}</div><div class="card">${barChart()}</div>`+
+ `<div class="sec-h">${bn?"স্টক":"Stock"}</div><div class="card">`+
+ `<div class="line"><span>${bn?"মোট কেনা":"Total purchased"}</span><b>${fmt(c.pur)}</b></div>`+
+ `<div class="line"><span>${bn?"এখন স্টকের দাম":"Stock value now"}<small>${stockPcs} pcs</small></span><b class="pos">${fmt(stockVal)}</b></div>`+
+ `<div class="line"><span>${bn?"মোট বিক্রি":"Total sold"}</span><b>${fmt(c.sales)}</b></div>`+
+ (lowN?`<div class="line"><span>${bn?"কম স্টকের মাল":"Low stock items"}</span><b class="neg">${lowN}</b></div>`:"")+`</div>`+
+ `<div class="sec-h">${bn?"টাকা কোথায়":"Money location"}</div><div class="card">`+
+ `<div class="line"><span>🟢 ${bn?"দোকানের ক্যাশ":"Shop cash"}</span><b>${fmt(c.cash)}</b></div>`+
+ `<div class="line"><span>🏦 ${bn?"ব্যাংকে":"In bank"}</span><b class="${c.bank<0?'neg':''}">${fmt(c.bank)}</b></div>`+
+ `<div class="line"><span>${bn?"মোট ক্যাশ + ব্যাংক":"Total cash + bank"}</span><b class="pos">${fmt(c.cash+c.bank)}</b></div></div>`+
+ `<div class="two"><div class="mini"><div class="k">${bn?"পাবো":"Receivable"}</div><div class="v pos">${fmt(g)}</div></div><div class="mini"><div class="k">${bn?"দেব":"Payable"}</div><div class="v neg">${fmt(o)}</div></div></div>`+
+ `<div class="sec-h">${bn?"একজনের হিসাব দেখুন":"View one person"}</div><div class="chips">${pick}</div>`+
+ (books[cur]?card(calc(books[cur].entries||[]),"👤 "+esc(books[cur].name||"")):"")
+}
 function qtyTable(E){const m={};E.forEach(e=>{if(!e.item)return;const k=e.item.trim().toLowerCase();m[k]=m[k]||{n:e.item.trim(),b:0,s:0};const q=+e.qty||0;if(e.type==="purchase")m[k].b+=q;else if(isS(e.type))m[k].s+=q});return Object.values(m).sort((a,b)=>a.n.localeCompare(b.n))}
 const thr=()=>{try{const v=localStorage.getItem("hlow");return v===null||v===""?5:(parseInt(v)||0)}catch(e){return 5}};
 const lowItems=()=>qtyTable(allE()).filter(x=>x.b-x.s<=thr());
@@ -121,12 +198,25 @@ function monthV(){if(!mon)mon=today().slice(0,7);
  <div class="card grid"><div><div class="k">🟢 ${t("sales")}</div><div class="v">${fmt(c.sales)}</div></div><div><div class="k">🔴 ${t("pur")}</div><div class="v">${fmt(c.pur)}</div></div><div><div class="k">💸 ${t("exp")}</div><div class="v">${fmt(c.exp)}</div></div><div><div class="k">${t("profit")}</div><div class="v ${pr>=0?'pos':'neg'}">${fmt(pr)}</div></div></div>
  <div class="card note">${t("flow")}: 💵 ${fmt(c.cash)} · 🏦 ${fmt(c.bank)}</div>
  ${r.length?`<div class="card wrap"><table><tr><th>${t("item")}</th><th>🔴 ${t("bought")}</th><th>🟢 ${t("sold")}</th></tr>${r.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.b}</td><td>${x.s}</td></tr>`).join("")}</table></div>`:`<p class="note">${t("none")}</p>`}`}
-function stockV(){const r=qtyTable(allE()),th=thr();
- const box=`<div class="card"><label>⚠️ ${t("thr")}</label><input id="thr" type="number" inputmode="numeric" min="0" value="${th}"></div>`;
- if(!r.length)return box+`<p class="note">${t("none")}</p>`;
- const low=r.filter(x=>x.b-x.s<=th);
- return box+(low.length?`<div class="card" style="border-color:var(--rd)"><b class="neg">⚠️ ${t("lowT")} (${low.length})</b><div class="note">${low.map(x=>esc(x.n)+": "+(x.b-x.s)).join(" · ")}</div></div>`:"")+
- `<div class="card wrap"><table><tr><th>${t("item")}</th><th>🔴 ${t("bought")}</th><th>🟢 ${t("sold")}</th><th>📦 ${t("left")}</th></tr>${r.map(x=>`<tr class="${x.b-x.s<=th?'low':''}"><td>${esc(x.n)}</td><td>${x.b}</td><td>${x.s}</td><td><b class="${x.b-x.s<=th?'neg':'pos'}">${x.b-x.s}</b></td></tr>`).join("")}</table></div>`}
+var sfl="all",sq="";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-sf]");if(b){sfl=b.dataset.sf;render()}});
+document.addEventListener("input",e=>{if(e.target.id==="sq"){sq=e.target.value;const el=document.getElementById("stkList");if(el)el.innerHTML=stkRows()}});
+function stkLab(){const bn=L==="bn";return {all:bn?"সব":"All",in:bn?"স্টকে আছে":"In Stock",low:bn?"কম স্টক":"Low Stock",out:bn?"শেষ":"Out of Stock",best:bn?"বেশি বিক্রি":"Best Seller"}}
+function stkInfo(){const E=allE(),r=qtyTable(E),th=thr(),cost={};
+ E.forEach(e=>{if(e.type==="purchase"&&e.item&&(+e.qty)>0){const k=e.item.trim().toLowerCase();cost[k]=cost[k]||{a:0,q:0};cost[k].a+=(+e.amt)||0;cost[k].q+=+e.qty}});
+ return r.map(x=>{const c=cost[x.n.trim().toLowerCase()],per=c&&c.q?c.a/c.q:0,left=x.b-x.s,pct=x.b?Math.round(x.s/x.b*100):0,st=left<=0?"out":left<=th?"low":"in";return {...x,per,left,pct,st,val:Math.max(0,left)*per}})}
+function stkRows(){const bn=L==="bn",lab=stkLab(),col={in:"#16a34a",low:"#f59e0b",out:"#dc2626"},q=sq.trim().toLowerCase();
+ const show=stkInfo().filter(x=>(q===""||x.n.toLowerCase().includes(q))&&(sfl==="all"||(sfl==="best"?x.pct>=50:x.st===sfl)));
+ return show.length?show.map(x=>`<div class="pcard"><div class="pth">${esc(x.n.charAt(0))}</div><div class="pinf"><div class="prow"><b class="pn">${esc(x.n)}</b><span class="pbadge" style="background:${col[x.st]}">${lab[x.st]}</span></div><div class="pst"><div><div class="k">${bn?"কেনা":"Bought"}</div><b>${x.b}</b></div><div><div class="k">${bn?"বিক্রি":"Sold"}</div><b class="pos">${x.s}</b></div><div><div class="k">${bn?"স্টক":"In stock"}</div><b style="color:${col[x.st]}">${x.left}</b></div></div><div class="pbar"><span style="width:${Math.min(100,x.pct)}%;background:${col[x.st]}"></span></div><div class="pfoot"><small class="note">${bn?"দাম":"Value"}: ${fmt(x.val)}</small><small style="color:${col[x.st]};font-weight:700">${x.pct}% ${bn?"বিক্রি":"sold"}</small></div></div></div>`).join(""):`<p class="note">${t("none")}</p>`}
+function stockV(){const bn=L==="bn",th=thr(),info=stkInfo(),lab=stkLab();
+ const totPcs=info.reduce((a,x)=>a+Math.max(0,x.left),0),totVal=info.reduce((a,x)=>a+x.val,0);
+ const cfg=`<div class="card"><label>⚠️ ${t("thr")}</label><input id="thr" type="number" inputmode="numeric" min="0" value="${th}"></div>`;
+ if(!info.length)return cfg+`<p class="note">${t("none")}</p>`;
+ return cfg+`<div class="card sbg"><div><div class="k">${bn?"মোট মাল":"Total products"}</div><div class="v">${info.length}</div></div><div><div class="k">${bn?"স্টকে আছে":"In stock"}</div><div class="v">${totPcs}<small> pcs</small></div></div><div><div class="k">${bn?"স্টকের দাম":"Stock value"}</div><div class="v">${fmt(totVal)}</div></div></div>`+
+ `<input id="sq" placeholder="${bn?"পণ্যের নাম বা SKU খুঁজুন":"Search product or SKU"}" value="${esc(sq)}">`+
+ `<div class="chips">${["all","in","low","out","best"].map(k=>`<button class="chip${sfl===k?" on":""}" data-sf="${k}">${lab[k]}</button>`).join("")}</div>`+
+ `<div id="stkList">${stkRows()}</div>`;
+}
 const itemNames=()=>[...new Set(allE().filter(e=>e.item).map(e=>e.item.trim()))];
 function ledV(){const p=allP().find(x=>x.id===pSel);if(!p){pSel="";return partyV()}
  const E=allE().filter(e=>e.party===pSel).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.t||0)-(b.t||0));
@@ -188,11 +278,24 @@ function hist(ty){let E=allE().filter(e=>ty.includes(e.type));if(flt==="mine")E=
  return f+`<div class="card"><b>${t("ltot")}: ${fmt(tot)}${tq?" · "+tq+" "+t("pcs"):""}</b></div><div class="card">`+E.slice(0,300).map(e=>{const own=isOwner()&&canWrite;const out=["purchase","expense","pay"].includes(e.type);const pr=pd(e);
   return `<div class="row"><div><span class="tag">${lbl(e.type)}</span> <span class="note">${t(e.acct)} · ${esc(e.date)} · ${esc(e.pname)}</span><div>${e.item?`<b>${esc(e.item)}</b> × ${esc(e.qty||0)} ${t("pcs")} `:""}${e.party?`👤 ${esc(pname(e.party))} `:""}${esc(e.note)}</div>${e.paid!==undefined&&e.paid!==""&&pr<(+e.amt)?`<div class="note">💵 ${fmt(pr)} · ${t(isS(e.type)?"toGet":"toGive")} ${fmt(e.amt-pr)}</div>`:""}${e.img?`<img class="th" data-img="${e.img}" src="${e.thumb||''}">`:""}</div>
   <div style="text-align:right"><b class="${out?'neg':'pos'}">${fmt(e.amt)}</b><div>${own?`<button class="s" data-ed="${e.id}" data-eu="${e.uid}">${t("edit")}</button> <button class="s" data-dl="${e.id}" data-du="${e.uid}">${t("del")}</button>`:`<span class="note">${t("ro")}</span>`}</div></div></div>`}).join("")+`</div>`}
-function render(){document.getElementById("ttl").textContent=t("app");document.getElementById("lg").textContent=t("lang");
- document.getElementById("nav").innerHTML=navList().map(([k,e])=>`<button class="${tab===k?'on':''}" data-t="${k}">${e}<br><span style="font-size:15px;font-weight:700">${t(k==="add"?"newS":k==="month"?"monthS":k)}</span></button>`).join("");
+const LAB={dash:()=>L==="bn"?"হিসাব":"Summary",stock:()=>t("stock"),add:()=>t("newS"),sell:()=>t("sell"),buy:()=>t("buy"),home:()=>t("home"),set:()=>t("set"),more:()=>L==="bn"?"আরও":"More",month:()=>t("month"),party:()=>t("party"),other:()=>t("other"),log:()=>t("log"),rep:()=>t("rep"),emp:()=>t("emp"),req:()=>t("req")};
+function navLabel(k){return LAB[k]?LAB[k]():k}
+const moreTabs=["month","party","other","log","rep","emp","req","set"];
+function navHTML(){
+ const own=isOwner();
+ const items=own?[["dash","📊"],["stock","📦"],["add","➕"],["sell","🟢"],["more","☰"]]:[["home","🏠"],["sell","🟢"],["add","➕"],["buy","🔴"],["set","⚙️"]];
+ const onMore=own&&moreTabs.includes(tab);
+ return items.map(([k,ic])=>{const on=k==="more"?onMore:tab===k;return `<button class="${on?'on':''}${k==="add"?' fabc':''}" data-t="${k}"><span class="ni">${ic}</span><span>${navLabel(k)}</span></button>`}).join("");
+}
+function moreV(){
+ const list=[["month","📅"],["party","👥"],["other","💸"],["log","📝"],["rep","📈"],["emp","🧑‍💼"],["req","🛂"],["set","⚙️"]].filter(([k])=>k!=="req"||isMaster());
+ return `<div class="card">${list.map(([k,ic])=>`<button data-t="${k}" style="width:100%;text-align:left;display:flex;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:none;padding:14px 4px;font-weight:700;font-size:16px"><span style="font-size:22px">${ic}</span><span>${navLabel(k)}</span><span style="margin-left:auto;color:var(--mu)">›</span></button>`).join("")}</div>`;
+}
+function render(){document.getElementById("ttl").textContent=t("app");document.getElementById("lg").textContent=t("lang");const _sb=document.getElementById("sub");if(_sb)_sb.textContent=navLabel(tab);const _hv=document.getElementById("hav");if(_hv){const _ph=(myUser&&myUser.photo)||"";_hv.style.display=_ph?"":"none";if(_ph)_hv.src=_ph}
+ document.getElementById("nav").innerHTML=navHTML();
  const app=document.getElementById("app");const gg=gate();if(gg!==null){document.getElementById("nav").innerHTML="";app.innerHTML=gg;return}if(!loaded)return;
  if(me&&!(books[me]&&books[me].name)){app.innerHTML=`<div class="card"><label>${t("yourName")}</label><input id="nm" maxlength="30" placeholder="MOSTAFIJ / MASUD"><button class="p" id="nmb">${t("go")}</button></div>`;return}
- app.innerHTML=tab==="dash"?dash():tab==="add"?form():tab==="stock"?stockV():tab==="month"?monthV():tab==="party"?partyV():tab==="log"?logV():tab==="set"?setV():tab==="home"?homeV():tab==="req"?reqV():tab==="emp"?empV():tab==="rep"?repV():tab==="hall"?hist(formTypesAll()):hist(LST[tab]);
+ app.innerHTML=tab==="dash"?dash():tab==="add"?form():tab==="stock"?stockV():tab==="month"?monthV():tab==="party"?partyV():tab==="log"?logV():tab==="set"?setV():tab==="more"?moreV():tab==="home"?homeV():tab==="req"?reqV():tab==="emp"?empV():tab==="rep"?repV():tab==="hall"?hist(formTypesAll()):hist(LST[tab]);
  if(tab==="add"&&canWrite)syncForm();
  if(toast)app.insertAdjacentHTML("afterbegin",`<div class="card note">${toast}</div>`)}
 function compress(f){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),"image/jpeg",.6)};im.onerror=no;im.src=r.result};r.onerror=no;r.readAsDataURL(f)})}
