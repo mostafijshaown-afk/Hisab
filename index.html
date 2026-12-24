@@ -147,6 +147,9 @@ nav button.fabc.on::after{display:none}
 .pth img{width:100%;height:100%;object-fit:cover;border-radius:14px}
 .tx-i{overflow:hidden;padding:0}
 .tx-i img{width:100%;height:100%;max-width:100%;object-fit:cover;border-radius:12px;display:block}
+html.pc main{max-width:1200px}
+html.pc nav{max-width:1200px}
+html.pc .kpis{grid-template-columns:repeat(3,1fr)}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -212,27 +215,36 @@ function barChart(){
 }
 function personReport(u){
  const bn=L==="bn",b=books[u];if(!b)return "";
- const E=allE(),mine=E.filter(e=>e.uid===u),cost={};
- E.forEach(e=>{if(e.type==="purchase"&&e.item&&(+e.qty)>0){const k=e.item.trim().toLowerCase();cost[k]=cost[k]||{a:0,q:0};cost[k].a+=(+e.amt)||0;cost[k].q+=+e.qty}});
+ const E=allE(),mine=E.filter(x=>x.uid===u),cost={};
+ E.forEach(x=>{if(x.type==="purchase"&&x.item&&(+x.qty)>0){const k=x.item.trim().toLowerCase();cost[k]=cost[k]||{a:0,q:0};cost[k].a+=(+x.amt)||0;cost[k].q+=+x.qty}});
  const per=k=>cost[k]&&cost[k].q?cost[k].a/cost[k].q:0;
- let pcs=0,sold=0,cs=0,exp=0;const it={},rows=[];
- mine.forEach(e=>{
-  if(isS(e.type)){const q=+e.qty||0,a=+e.amt||0,k=(e.item||"").trim().toLowerCase(),c=q*per(k),p=a-c;pcs+=q;sold+=a;cs+=c;
-   const m=it[k]=it[k]||{n:e.item||"",pcs:0,sold:0,cost:0};m.pcs+=q;m.sold+=a;m.cost+=c;
-   rows.push({e:e,q:q,a:a,p:p});}
-  else if(e.type==="expense")exp+=(+e.amt)||0;
+ let pcs=0,sold=0,cs=0,bPcs=0,bAmt=0;const it={},rows=[];
+ mine.forEach(x=>{
+  const q=+x.qty||0,a=+x.amt||0,k=(x.item||"").trim().toLowerCase();
+  if(isS(x.type)){const c=q*per(k),p=a-c;pcs+=q;sold+=a;cs+=c;
+   const m=it[k]=it[k]||{n:x.item||"",pcs:0,sold:0,cost:0};m.pcs+=q;m.sold+=a;m.cost+=c;
+   rows.push({e:x,q:q,a:a,p:p,kind:"sale"});}
+  else if(x.type==="purchase"){bPcs+=q;bAmt+=a;rows.push({e:x,q:q,a:a,p:null,kind:"buy"});}
  });
- const profit=sold-cs,net=profit-exp;
+ const profit=sold-cs;
  const line=(l,v,c)=>`<div class="line"><span>${l}</span><b style="${c?'color:'+c:''}">${v}</b></div>`;
  const items=Object.values(it).sort((x,y)=>y.sold-x.sold).map(m=>`<div class="line"><span>${esc(m.n)}<small>${m.pcs} ${bn?"পিস":"pcs"} · ${bn?"গড়":"avg"} ${fmt(m.pcs?m.sold/m.pcs:0)}/${bn?"পিস":"pc"}</small></span><b style="color:${m.sold-m.cost>=0?'var(--gr)':'var(--rd)'}">${fmt(m.sold-m.cost)}</b></div>`).join("");
- const recent=rows.sort((x,y)=>((y.e.date||"").localeCompare(x.e.date||"")||(y.e.t||0)-(x.e.t||0))).slice(0,15).map(r=>`<div class="line"><span>${esc(r.e.item||"")} × ${r.q}<small>${esc(r.e.date||"")} · ${fmt(r.q?r.a/r.q:0)}/${bn?"পিস":"pc"}</small></span><b style="color:${r.p>=0?'var(--gr)':'var(--rd)'}">${r.p>=0?"+":""}${fmt(r.p)}</b></div>`).join("");
- return `<div class="card"><div style="font-weight:800;font-size:16px;margin-bottom:6px">👤 ${esc(b.name||"")} — ${bn?"বিক্রির হিসাব":"Sales report"}</div>`
-  +line(bn?"মোট পিস বিক্রি":"Pieces sold",pcs)
+ const list=rows.sort((x,y)=>((y.e.date||"").localeCompare(x.e.date||"")||(y.e.t||0)-(x.e.t||0))).slice(0,100).map(r=>{
+  const price=r.q?r.a/r.q:0;
+  const right=r.kind==="sale"
+   ?`<b style="color:${r.p>=0?'var(--gr)':'var(--rd)'}">${fmt(r.a)}</b><small style="display:block;color:var(--mu)">${bn?"লাভ":"profit"} ${r.p>=0?"+":""}${fmt(r.p)}</small>`
+   :`<b class="neg">${fmt(r.a)}</b>`;
+  return `<div class="line"><span>${r.kind==="sale"?"🟢 "+(bn?"বিক্রি":"Sold"):"🔴 "+(bn?"কেনা":"Bought")}: ${esc(r.e.item||"")} × ${r.q}<small>${esc(r.e.date||"")} · ${fmt(price)}/${bn?"পিস":"pc"}${r.e.note?" · "+esc(r.e.note):""}</small></span><div style="text-align:right">${right}</div></div>`;
+ }).join("");
+ return `<div class="card"><div style="font-weight:800;font-size:16px;margin-bottom:6px">👤 ${esc(b.name||"")} — ${bn?"এন্ট্রির হিসাব":"Entries report"}</div>`
+  +line(bn?"মোট বিক্রি পিস":"Pieces sold",pcs)
   +line(bn?"মোট বিক্রি (৳)":"Total sold",fmt(sold),"var(--gr)")
   +line(bn?"বিক্রিত মালের খরচ":"Cost of goods sold",fmt(cs))
   +line(bn?"মাল বিক্রির লাভ":"Profit on sales",(profit>=0?"+":"")+fmt(profit),profit>=0?"var(--gr)":"var(--rd)")
-  +(items?`<div style="font-weight:800;margin:12px 0 4px">${bn?"মাল অনুযায়ী":"By item"}</div>${items}`:"")
-  +(recent?`<div style="font-weight:800;margin:12px 0 4px">${bn?"সাম্প্রতিক বিক্রি":"Recent sales"}</div>${recent}`:"")
+  +line(bn?"মোট কেনা পিস":"Pieces bought",bPcs)
+  +line(bn?"মোট কেনা (৳)":"Total bought",fmt(bAmt),"var(--rd)")
+  +(items?`<div style="font-weight:800;margin:12px 0 4px">${bn?"মাল অনুযায়ী বিক্রি":"Sold by item"}</div>${items}`:"")
+  +(list?`<div style="font-weight:800;margin:12px 0 4px">${bn?"সব এন্ট্রি (নতুন আগে)":"All entries (newest first)"}</div>${list}`:`<p class="note">${bn?"এখনো কোনো এন্ট্রি নেই":"No entries yet"}</p>`)
   +`</div>`;
 }
 function dash(){
@@ -328,10 +340,15 @@ function stockV(){const bn=L==="bn",th=thr(),info=stkInfo(),lab=stkLab();
  `<div id="stkList">${stkRows()}</div>`;
 }
 const itemNames=()=>[...new Set(allE().filter(e=>e.item).map(e=>e.item.trim()))];
+function whereLabel(e){const bn=L==="bn",a=String(e.acct||"");
+ if(a==="shop")return bn?"দোকানের ক্যাশ":"Shop cash";
+ if(a==="bank")return bn?"ব্যাংক":"Bank";
+ if(a.indexOf("u:")===0){const x=(S.uinfo||{})[a.slice(2)]||{};return (x.name||a.slice(2))+(bn?"-এর হাত":"'s hand")}
+ return bn?"ক্যাশ":"Cash"}
 function ledV(){const p=allP().find(x=>x.id===pSel);if(!p){pSel="";return partyV()}
  const E=allE().filter(e=>e.party===pSel).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.t||0)-(b.t||0));
  let b=0;const rows=E.map(e=>{b+=delta(e);const pc=isSP(e.type)?fmt(pd(e)):"—";
-  return `<tr><td>${esc(e.date)}</td><td style="text-align:left">${lbl(e.type)}${e.item?"<br>"+esc(e.item)+" × "+(e.qty||0):""}</td><td>${fmt(e.amt)}</td><td>${pc}</td><td><b class="${b>0?'pos':b<0?'neg':''}">${fmt(Math.abs(b))}</b></td></tr>`}).join("");
+  return `<tr><td>${esc(e.date)}</td><td style="text-align:left">${lbl(e.type)}${e.item?"<br>"+esc(e.item)+" × "+(e.qty||0):""}<br><small class="note">${esc(e.pname||"")} · ${whereLabel(e)}${e.note?" · "+esc(e.note):""}</small></td><td>${fmt(e.amt)}</td><td>${pc}</td><td><b class="${b>0?'pos':b<0?'neg':''}">${fmt(Math.abs(b))}</b></td></tr>`}).join("");
  return `<button class="s" data-lback="1" style="margin-bottom:10px">${t("back2")}</button>
  <div class="card"><div class="v">${esc(p.name)} <span class="tag">${t("k_"+p.kind)}</span></div><div class="note">${p.phone?`<a href="tel:${esc(p.phone)}">📞 ${esc(p.phone)}</a> `:""}${esc(p.addr||"")}</div>
  <div style="margin-top:8px"><b class="${b>0?'pos':b<0?'neg':''}">${b>0?t("toGet")+" "+fmt(b):b<0?t("toGive")+" "+fmt(-b):t("settled")}</b></div></div>
@@ -366,7 +383,7 @@ async function doExport(id){const d=today();
  if(id==="exj"){try{await DL.save({filename:"hisab-backup-"+d+".json",data:JSON.stringify(books,null,1)})}catch(e){toast=t("noDl");render()}}
  else await saveCsv(allE(),"hisab-"+d+".csv")}
 function setBg(c){const r=document.documentElement;if(c)r.style.setProperty("--bg",c);else r.style.removeProperty("--bg");try{c?localStorage.setItem("hbg",c):localStorage.removeItem("hbg")}catch(e){}}
-function setV(){return `<div class="card"><b>${t("langT")}</b><button class="p" id="lg2" style="margin-top:8px">${t("lang")}</button></div><div class="card"><button class="p" id="out" style="background:var(--rd);border-color:var(--rd)">${t("out")}</button></div><div class="card"><b>${t("bgT")}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">${COLORS.map(c=>`<button data-bg="${c}" style="width:38px;height:38px;padding:0;background:${c};border:2px solid var(--bd)"></button>`).join("")}</div><input id="bgp" type="color" value="#f6f7f9" style="height:44px"><button class="s" data-bg="">${t("rst")}</button></div>${isOwner()?`<div class="card"><b>${t("sv")}</b><button class="p" id="exc" style="margin-top:8px">${t("exc")}</button><button class="p" id="exj" style="margin-top:8px">${t("exj")}</button></div>`:""}`}
+function setV(){return `<div class="card"><b>${L==="bn"?"লেখার আকার":"Text size"}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="s" data-fz="0.9">${L==="bn"?"ছোট":"Small"}</button><button class="s" data-fz="1">${L==="bn"?"স্বাভাবিক":"Normal"}</button><button class="s" data-fz="1.15">${L==="bn"?"বড়":"Large"}</button><button class="s" data-fz="1.3">${L==="bn"?"আরও বড়":"Extra large"}</button></div><b style="display:block;margin-top:14px">${L==="bn"?"পেইজের মাপ":"Page size"}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button class="s" data-pcmode="1">${L==="bn"?"কম্পিউটার সাইজ":"Computer size"}</button><button class="s" data-pcmode="0">${L==="bn"?"মোবাইল সাইজ":"Mobile size"}</button></div></div>`+`<div class="card"><b>${t("langT")}</b><button class="p" id="lg2" style="margin-top:8px">${t("lang")}</button></div><div class="card"><button class="p" id="out" style="background:var(--rd);border-color:var(--rd)">${t("out")}</button></div><div class="card"><b>${t("bgT")}</b><div style="display:flex;flex-wrap:wrap;gap:8px;margin:10px 0">${COLORS.map(c=>`<button data-bg="${c}" style="width:38px;height:38px;padding:0;background:${c};border:2px solid var(--bd)"></button>`).join("")}</div><input id="bgp" type="color" value="#f6f7f9" style="height:44px"><button class="s" data-bg="">${t("rst")}</button></div>${isOwner()?`<div class="card"><b>${t("sv")}</b><button class="p" id="exc" style="margin-top:8px">${t("exc")}</button><button class="p" id="exj" style="margin-top:8px">${t("exj")}</button></div>`:""}`}
 function form(){if(!canWrite)return `<div class="card">${t("viewOnly")}</div>`;
  const e=editId?((books[editUid]||{}).entries||[]).find(x=>x.id===editId):null;const v=e||{type:addType||"sale_retail",acct:"cash",date:today(),amt:"",note:""};
  const nm=v.item||"",isW=v.type==="sale_wholesale";
@@ -712,6 +729,20 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
   .observe(document.body,{childList:true,subtree:true,characterData:true});
  ["alert","confirm","prompt"].forEach(function(f){var o=window[f];window[f]=function(m,d){if(m)m=fix(String(m));return o.call(window,m,d)}});
  setTimeout(run,300);
+})();
+</script>
+<script>
+/* Settings: text size and computer-size page, remembered on this phone */
+(function(){
+ function applyFz(v){document.body.style.zoom=v;try{localStorage.setItem("hfz",v)}catch(e){}}
+ function applyPc(on){document.documentElement.classList.toggle("pc",!!on);try{localStorage.setItem("hpc",on?"1":"0")}catch(e){}}
+ document.addEventListener("click",function(ev){
+  var b=ev.target.closest("button");if(!b)return;
+  if(b.dataset.fz!==undefined){applyFz(b.dataset.fz);return}
+  if(b.dataset.pcmode!==undefined){applyPc(b.dataset.pcmode==="1");return}
+ });
+ try{var z=localStorage.getItem("hfz");if(z)document.body.style.zoom=z;}catch(e){}
+ try{if(localStorage.getItem("hpc")==="1")document.documentElement.classList.add("pc")}catch(e){}
 })();
 </script>
 </body></html>
