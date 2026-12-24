@@ -745,4 +745,15 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
  try{if(localStorage.getItem("hpc")==="1")document.documentElement.classList.add("pc")}catch(e){}
 })();
 </script>
+<script>
+/* show the real error text on screen, so it can be read and fixed */
+window.addEventListener("error",function(e){
+ try{
+  var m=(e&&e.message)||"";var f=(e&&e.filename)||"";var l=(e&&e.lineno)||"";
+  var d=document.getElementById("errbox");
+  if(!d){d=document.createElement("div");d.id="errbox";d.style.cssText="position:fixed;left:0;right:0;bottom:0;background:#7f1d1d;color:#fff;font:12px/1.4 monospace;padding:8px;z-index:999;max-height:40vh;overflow:auto;word-break:break-all";document.body.appendChild(d)}
+  d.textContent=(d.textContent?d.textContent+"\n":"")+m+" "+f+" line "+l;
+ }catch(x){}
+});
+</script>
 </body></html>
