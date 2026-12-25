@@ -145,8 +145,6 @@ nav button.fabc.on::after{display:none}
 .tx-m small{color:var(--mu);font-size:12px}
 .tx>b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .pth img{width:100%;height:100%;object-fit:cover;border-radius:14px}
-.tx-i{overflow:hidden;padding:0}
-.tx-i img{width:100%;height:100%;max-width:100%;object-fit:cover;border-radius:12px;display:block}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -210,31 +208,6 @@ function barChart(){
  const bars=M.map((x,i)=>{const h=Math.round(x.v/mx*90),bx=i*(bw+gap)+gap/2;return `<rect x="${bx}" y="${110-h}" width="${bw}" height="${h}" rx="8" fill="${i===M.length-1?'#15803d':'#86efac'}"/><text x="${bx+bw/2}" y="${104-h}" text-anchor="middle" font-size="10" fill="#6b7b72">${x.v?Math.round(x.v/1000)+"k":""}</text><text x="${bx+bw/2}" y="130" text-anchor="middle" font-size="11" fill="#6b7b72">${esc(x.lb)}</text>`}).join("");
  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="monthly sales">${bars}</svg>`;
 }
-function personReport(u){
- const bn=L==="bn",b=books[u];if(!b)return "";
- const E=allE(),mine=E.filter(e=>e.uid===u),cost={};
- E.forEach(e=>{if(e.type==="purchase"&&e.item&&(+e.qty)>0){const k=e.item.trim().toLowerCase();cost[k]=cost[k]||{a:0,q:0};cost[k].a+=(+e.amt)||0;cost[k].q+=+e.qty}});
- const per=k=>cost[k]&&cost[k].q?cost[k].a/cost[k].q:0;
- let pcs=0,sold=0,cs=0,exp=0;const it={},rows=[];
- mine.forEach(e=>{
-  if(isS(e.type)){const q=+e.qty||0,a=+e.amt||0,k=(e.item||"").trim().toLowerCase(),c=q*per(k),p=a-c;pcs+=q;sold+=a;cs+=c;
-   const m=it[k]=it[k]||{n:e.item||"",pcs:0,sold:0,cost:0};m.pcs+=q;m.sold+=a;m.cost+=c;
-   rows.push({e:e,q:q,a:a,p:p});}
-  else if(e.type==="expense")exp+=(+e.amt)||0;
- });
- const profit=sold-cs,net=profit-exp;
- const line=(l,v,c)=>`<div class="line"><span>${l}</span><b style="${c?'color:'+c:''}">${v}</b></div>`;
- const items=Object.values(it).sort((x,y)=>y.sold-x.sold).map(m=>`<div class="line"><span>${esc(m.n)}<small>${m.pcs} ${bn?"পিস":"pcs"} · ${bn?"গড়":"avg"} ${fmt(m.pcs?m.sold/m.pcs:0)}/${bn?"পিস":"pc"}</small></span><b style="color:${m.sold-m.cost>=0?'var(--gr)':'var(--rd)'}">${fmt(m.sold-m.cost)}</b></div>`).join("");
- const recent=rows.sort((x,y)=>((y.e.date||"").localeCompare(x.e.date||"")||(y.e.t||0)-(x.e.t||0))).slice(0,15).map(r=>`<div class="line"><span>${esc(r.e.item||"")} × ${r.q}<small>${esc(r.e.date||"")} · ${fmt(r.q?r.a/r.q:0)}/${bn?"পিস":"pc"}</small></span><b style="color:${r.p>=0?'var(--gr)':'var(--rd)'}">${r.p>=0?"+":""}${fmt(r.p)}</b></div>`).join("");
- return `<div class="card"><div style="font-weight:800;font-size:16px;margin-bottom:6px">👤 ${esc(b.name||"")} — ${bn?"বিক্রির হিসাব":"Sales report"}</div>`
-  +line(bn?"মোট পিস বিক্রি":"Pieces sold",pcs)
-  +line(bn?"মোট বিক্রি (৳)":"Total sold",fmt(sold),"var(--gr)")
-  +line(bn?"বিক্রিত মালের খরচ":"Cost of goods sold",fmt(cs))
-  +line(bn?"মাল বিক্রির লাভ":"Profit on sales",(profit>=0?"+":"")+fmt(profit),profit>=0?"var(--gr)":"var(--rd)")
-  +(items?`<div style="font-weight:800;margin:12px 0 4px">${bn?"মাল অনুযায়ী":"By item"}</div>${items}`:"")
-  +(recent?`<div style="font-weight:800;margin:12px 0 4px">${bn?"সাম্প্রতিক বিক্রি":"Recent sales"}</div>${recent}`:"")
-  +`</div>`;
-}
 function dash(){
  const TI=itemThumbs();
  const bn=L==="bn",E=allE(),c=calc(E),[g,o]=dues(),r=qtyTable(E),cost={},th=thr();
@@ -247,10 +220,10 @@ function dash(){
  const nm=(myUser&&myUser.name)||(books[me]&&books[me].name)||"",ph=(myUser&&myUser.photo)||"";
  const hr=new Date().getHours(),gm=bn?(hr<12?"সুপ্রভাত":hr<17?"শুভ দুপুর":"শুভ সন্ধ্যা"):(hr<12?"Good morning":hr<17?"Good afternoon":"Good evening");
  const top=items.filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,5),topMax=Math.max(1,...top.map(x=>x.v));
- const tx=E.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0)).slice(0,6);
+ const tx=E.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.t||0)-(a.t||0)).slice(0,5);
  const txRow=en=>{const plus=isS(en.type)||en.type==="recv",minus=en.type==="purchase"||en.type==="expense"||en.type==="pay";
   const LBLS={sale_retail:bn?"খুচরা বিক্রি":"Retail sale",sale_wholesale:bn?"পাইকারি বিক্রি":"Wholesale sale",purchase:bn?"মাল কেনা":"Purchase",expense:bn?"অন্যান্য খরচ":"Other expense",deposit:bn?"ব্যাংকে জমা":"Deposit",withdraw:bn?"ব্যাংক থেকে তোলা":"Withdraw",recv:bn?"বাকি টাকা পেলাম":"Due received",pay:bn?"বাকি টাকা দিলাম":"Due paid"};const TXI={sale_retail:"🛍️",sale_wholesale:"📦",purchase:"🛒",expense:"💸",deposit:"🏦",withdraw:"🏧",recv:"🤝",pay:"🤝",opening:"🏁"};const TXL={opening:bn?"শুরুর টাকা":"Opening balance"};const ic=TXI[en.type]||"•",title=en.item||TXL[en.type]||(LBLS[en.type]||en.type);
-  return `<div class="tx"><div class="tx-i" style="width:38px;height:38px;min-width:38px;overflow:hidden;padding:0;position:relative">${(en.item&&TI[en.item.trim().toLowerCase()])?`<img src="${TI[en.item.trim().toLowerCase()]}" alt="" style="width:38px;height:38px;max-width:38px;max-height:38px;object-fit:cover;border-radius:12px;display:block;position:static;margin:0">`:ic}</div><div class="tx-m"><b>${esc(title)}</b><small>${esc(en.date||"")} · ${esc(en.pname||"")}</small></div><b class="${plus?'pos':minus?'neg':''}">${plus?"+":minus?"−":""}${fmt(+en.amt||0)}</b></div>`};
+  return `<div class="tx"><div class="tx-i">${(en.item&&TI[en.item.trim().toLowerCase()])?`<img src="${TI[en.item.trim().toLowerCase()]}" alt="">`:ic}</div><div class="tx-m"><b>${esc(title)}</b><small>${esc(en.date||"")} · ${esc(en.pname||"")}</small></div><b class="${plus?'pos':minus?'neg':''}">${plus?"+":minus?"−":""}${fmt(+en.amt||0)}</b></div>`};
  return `<div class="gr">${ph?`<img class="gr-av" src="${esc(ph)}" alt="">`:""}<div><div class="gr-s">${gm},</div><div class="gr-n">${esc(nm)}</div></div></div>`
  +`<div class="hero2"><div class="h2k">${bn?"মোট ব্যবসার মূল্য (আনুমানিক)":"Total business value (approx.)"}</div><div class="h2v">${fmt(worth)}</div><div class="h2s">${bn?"ক্যাশ + ব্যাংক + মাল + পাওনা − দেনা":"Cash + bank + stock + receivable − payable"}</div></div>`
  +`<div class="kpis"><div class="kpi"><div class="k">${bn?"মোট বিক্রি":"Sales"}</div><div class="v">${fmt(c.sales)}</div></div><div class="kpi"><div class="k">${bn?"লাভ":"Profit"}</div><div class="v ${profit>=0?'pos':'neg'}">${fmt(profit)}</div></div><div class="kpi"><div class="k">${bn?"মালের দাম":"Stock value"}</div><div class="v">${fmt(stockVal)}</div></div></div>`
@@ -259,7 +232,7 @@ function dash(){
  +`<div class="panel"><div class="ph"><b>${bn?"সাম্প্রতিক লেনদেন":"Recent transactions"}</b></div>${tx.length?tx.map(txRow).join(""):`<p class="note">${t("none")}</p>`}</div>`
  +`<div class="card"><b>💰 টাকা কোথায়</b></div><div class="card"><b>🤝 বাকির হিসাব</b></div>`
  +`<div class="sec-h">${bn?"একজনের হিসাব দেখুন":"View one person"}</div><div class="chips">${pick}</div>`
- +(books[cur]?personReport(cur):"")
+ +(books[cur]?card(calc(books[cur].entries||[]),"👤 "+esc(books[cur].name||"")):"")
 }
 function qtyTable(E){const m={};E.forEach(e=>{if(!e.item)return;const k=e.item.trim().toLowerCase();m[k]=m[k]||{n:e.item.trim(),b:0,s:0};const q=+e.qty||0;if(e.type==="purchase")m[k].b+=q;else if(isS(e.type))m[k].s+=q});return Object.values(m).sort((a,b)=>a.n.localeCompare(b.n))}
 const thr=()=>{try{const v=localStorage.getItem("hlow");return v===null||v===""?5:(parseInt(v)||0)}catch(e){return 5}};
@@ -281,10 +254,10 @@ function stkInfo(){const E=allE(),r=qtyTable(E),th=thr(),cost={};
  return r.map(x=>{const c=cost[x.n.trim().toLowerCase()],per=c&&c.q?c.a/c.q:0,left=x.b-x.s,pct=x.b?Math.round(x.s/x.b*100):0,st=left<=0?"out":left<=th?"low":"in";return {...x,per,left,pct,st,val:Math.max(0,left)*per}})}
 var IP={};
 function itemThumbs(){const m={};allE().slice().sort((a,b)=>(a.t||0)-(b.t||0)).forEach(e=>{if(e.item&&e.thumb)m[e.item.trim().toLowerCase()]=e.thumb});Object.keys(IP).forEach(k=>{m[k]=IP[k]});return m}
-(function tryIP(){if(window.__ipl)return;if(typeof db!=="undefined"&&db&&typeof render==="function"){window.__ipl=1;db.collection("photos").where("kind","==","item").onSnapshot(s=>{IP={};s.docs.forEach(d=>{const x=d.data()||{};if(x.name)IP[String(x.name).trim().toLowerCase()]=x.thumb});render()},()=>{})}else setTimeout(tryIP,500)})();
+(function tryIP(){if(window.__ipl)return;if(typeof db!=="undefined"&&db&&typeof render==="function"){window.__ipl=1;db.collection("itemPhotos").onSnapshot(s=>{IP={};s.docs.forEach(d=>{IP[decodeURIComponent(d.id)]=(d.data()||{}).thumb});render()},()=>{})}else setTimeout(tryIP,500)})();
 document.addEventListener("change",async e=>{const i=e.target;if(!i.dataset||!i.dataset.ipk)return;const f=i.files&&i.files[0];if(!f)return;const k=i.dataset.ipk;
- try{const b=await compress(f);const thumb=await thumbOf(b,160,.7);await db.collection("photos").doc("item_"+encodeURIComponent(k)).set({kind:"item",thumb:thumb,name:k,t:Date.now()});IP[k]=thumb;const o=document.getElementById("stkO");if(o)o.remove();stkDetail(k);render()}
- catch(err){alert("ছবি সেভ হয়নি: "+((err&&(err.code||err.message))||""))}
+ try{const b=await compress(f);const thumb=await thumbOf(b,160,.7);await db.collection("itemPhotos").doc(encodeURIComponent(k)).set({thumb:thumb,name:k,t:Date.now()});IP[k]=thumb;const o=document.getElementById("stkO");if(o)o.remove();stkDetail(k);render()}
+ catch(err){alert("ছবি সেভ হয়নি")}
 });
 function stkRows(){const TH=itemThumbs();const bn=L==="bn",lab=stkLab(),col={in:"#16a34a",low:"#f59e0b",out:"#dc2626"},q=sq.trim().toLowerCase();
  const show=stkInfo().filter(x=>(q===""||x.n.toLowerCase().includes(q))&&(sfl==="all"||(sfl==="best"?x.pct>=50:x.st===sfl)));
@@ -328,15 +301,10 @@ function stockV(){const bn=L==="bn",th=thr(),info=stkInfo(),lab=stkLab();
  `<div id="stkList">${stkRows()}</div>`;
 }
 const itemNames=()=>[...new Set(allE().filter(e=>e.item).map(e=>e.item.trim()))];
-function whereLabel(e){const bn=L==="bn",a=String(e.acct||"");
- if(a==="shop")return bn?"দোকানের ক্যাশ":"Shop cash";
- if(a==="bank")return bn?"ব্যাংক":"Bank";
- if(a.indexOf("u:")===0){const x=(S.uinfo||{})[a.slice(2)]||{};return (x.name||a.slice(2))+(bn?"-এর হাত":"'s hand")}
- return bn?"ক্যাশ":"Cash"}
 function ledV(){const p=allP().find(x=>x.id===pSel);if(!p){pSel="";return partyV()}
  const E=allE().filter(e=>e.party===pSel).sort((a,b)=>(a.date||"").localeCompare(b.date||"")||(a.t||0)-(b.t||0));
  let b=0;const rows=E.map(e=>{b+=delta(e);const pc=isSP(e.type)?fmt(pd(e)):"—";
-  return `<tr><td>${esc(e.date)}</td><td style="text-align:left">${lbl(e.type)}${e.item?"<br>"+esc(e.item)+" × "+(e.qty||0):""}<br><small class="note">${esc(e.pname||"")} · ${whereLabel(e)}${e.note?" · "+esc(e.note):""}</small></td><td>${fmt(e.amt)}</td><td>${pc}</td><td><b class="${b>0?'pos':b<0?'neg':''}">${fmt(Math.abs(b))}</b></td></tr>`}).join("");
+  return `<tr><td>${esc(e.date)}</td><td style="text-align:left">${lbl(e.type)}${e.item?"<br>"+esc(e.item)+" × "+(e.qty||0):""}</td><td>${fmt(e.amt)}</td><td>${pc}</td><td><b class="${b>0?'pos':b<0?'neg':''}">${fmt(Math.abs(b))}</b></td></tr>`}).join("");
  return `<button class="s" data-lback="1" style="margin-bottom:10px">${t("back2")}</button>
  <div class="card"><div class="v">${esc(p.name)} <span class="tag">${t("k_"+p.kind)}</span></div><div class="note">${p.phone?`<a href="tel:${esc(p.phone)}">📞 ${esc(p.phone)}</a> `:""}${esc(p.addr||"")}</div>
  <div style="margin-top:8px"><b class="${b>0?'pos':b<0?'neg':''}">${b>0?t("toGet")+" "+fmt(b):b<0?t("toGive")+" "+fmt(-b):t("settled")}</b></div></div>
