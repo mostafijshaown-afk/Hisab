@@ -1,33 +1,28 @@
-/* sw.js v3 — নেট ধীর হলেও অ্যাপ দ্রুত খোলার জন্য
-   আগে একবার খোলা থাকলে পরের বার ২.৫ সেকেন্ডের বেশি নেটের জন্য অপেক্ষা করে না, সেভ করা কপি থেকে খুলে দেয়। */
-const C = "hisab-v3";
-self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", e => {
+/* sw.js v4: online = always the newest page; offline = the last saved page. */
+const C = "hisab-v4";
+self.addEventListener("install", function(e){ self.skipWaiting(); });
+self.addEventListener("activate", function(e){
   e.waitUntil(
     caches.keys()
-      .then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
+      .then(function(ks){ return Promise.all(ks.filter(function(k){ return k !== C; }).map(function(k){ return caches.delete(k); })); })
+      .then(function(){ return self.clients.claim(); })
   );
 });
-self.addEventListener("fetch", e => {
+self.addEventListener("fetch", function(e){
   const r = e.request;
   if (r.method !== "GET") return;
   const u = new URL(r.url);
-  // ডাটাবেস, লগইন, API আর ইমেইলের অনুরোধে হাত দেব না
-  if (/firestore\.googleapis\.com|identitytoolkit|securetoken|firebaseinstallations|emailjs|api\.telegram/.test(u.hostname) ||
-      u.pathname.startsWith("/api/")) return;
-  e.respondWith((async () => {
+  if (/firestore\.googleapis\.com|identitytoolkit|securetoken|firebaseinstallations|emailjs|api\.telegram/.test(u.hostname) || u.pathname.startsWith("/api/")) return;
+  e.respondWith((async function(){
     const cache = await caches.open(C);
-    const hit = await cache.match(r);
-    const net = fetch(r).then(res => {
-      if (res && (res.status === 200 || res.type === "opaque")) cache.put(r, res.clone()).catch(() => {});
+    try {
+      const res = await fetch(r);
+      if (res && res.status === 200) cache.put(r, res.clone()).catch(function(){});
       return res;
-    });
-    if (!hit) return net;                     // প্রথমবার: নেট থেকেই আনব
-    net.catch(() => {});                      // পটভূমিতে নতুন কপি এনে রাখবে
-    return Promise.race([
-      net.catch(() => hit),                   // নেট ব্যর্থ হলে সেভ করা কপি
-      new Promise(ok => setTimeout(() => ok(hit), 2500))  // ২.৫ সেকেন্ডে নেট না এলে সেভ করা কপি
-    ]);
+    } catch (err) {
+      const saved = await cache.match(r);
+      if (saved) return saved;
+      throw err;
+    }
   })());
 });
