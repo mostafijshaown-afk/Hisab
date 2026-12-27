@@ -226,6 +226,24 @@ nav button{font-size:12px !important}
 nav button span:last-child{font-size:12px !important;font-weight:700 !important}
 nav button .ni{font-size:21px !important}
 nav button.fabc{width:72px !important;height:72px !important;margin-top:-44px !important}
+
+/* ===== Design from the reference code (CSS only, mapped to current classes) ===== */
+header{border-radius:0 0 28px 28px !important;overflow:hidden;position:relative}
+header::after{content:"";position:absolute;width:280px;height:280px;background:rgba(255,255,255,.08);border-radius:50%;right:-80px;top:-120px;pointer-events:none}
+header > *{position:relative;z-index:2}
+nav{left:12px !important;right:12px !important;width:auto !important;bottom:12px !important;border-radius:22px !important;padding:10px 6px 8px !important;box-shadow:0 8px 25px rgba(0,0,0,.12) !important}
+nav button.on{background:#e8f8ee !important;color:#0a7a3a !important;border-radius:14px !important;padding:6px 12px !important}
+nav button.on::after{display:none !important}
+nav button.fabc{background:linear-gradient(135deg,#22c55e,#0a7a3a) !important;border:4px solid #f0f4f1 !important;box-shadow:0 8px 20px rgba(34,197,94,.45) !important}
+.card,.panel{margin:14px 16px !important;border-radius:20px !important;box-shadow:0 4px 18px rgba(0,0,0,.06) !important}
+.line{padding:13px 0 !important}
+.line span{font-size:17px !important;color:#222 !important}
+.line b{font-size:18px !important;font-weight:700 !important;color:#111 !important}
+.hero2{margin:16px !important;margin-top:-18px !important;border-radius:22px !important;box-shadow:0 10px 25px rgba(7,107,49,.30) !important}
+@media (min-width:768px){
+  body{max-width:1100px !important}
+  nav{display:none !important}
+}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
