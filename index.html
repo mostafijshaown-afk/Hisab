@@ -252,6 +252,19 @@ nav button.fabc{background:linear-gradient(135deg,#22c55e,#0a7a3a) !important;bo
 /* ===== Keep coloured cards readable: only plain cards get the white glass background ===== */
 .card:not([style]),.panel:not([style]){background:rgba(255,255,255,.9) !important}
 .card[style],.panel[style]{background-clip:padding-box}
+
+/* ===== Settings as accordion (CSS) ===== */
+.set-page{background:#fff;color:#111;margin:-12px -12px 0;padding:12px 0 24px;min-height:70vh}
+.set-top{display:flex;gap:8px;padding:0 14px 12px;border-bottom:1px solid #eee}
+.set-top button{flex:1;border-radius:12px;font-weight:700}
+.acc{border-bottom:1px solid #eee}
+.acc summary{list-style:none;padding:16px 14px;font-weight:700;font-size:17px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#111}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"›";font-size:26px;color:#888;transform:rotate(90deg);transition:transform .15s}
+.acc[open] summary::after{transform:rotate(-90deg)}
+.acc-body{padding:4px 14px 18px;color:#111}
+.acc-body label{color:#444;display:block;margin-top:8px}
+.set-page input,.set-page select,.set-page textarea{background:#fff !important;color:#111 !important;border:1px solid #ddd !important;box-shadow:none !important}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -376,6 +389,7 @@ function monthV(){if(!mon)mon=today().slice(0,7);
  <div class="card grid"><div><div class="k">🟢 ${t("sales")}</div><div class="v">${fmt(c.sales)}</div></div><div><div class="k">🔴 ${t("pur")}</div><div class="v">${fmt(c.pur)}</div></div><div><div class="k">💸 ${t("exp")}</div><div class="v">${fmt(c.exp)}</div></div><div><div class="k">${t("profit")}</div><div class="v ${pr>=0?'pos':'neg'}">${fmt(pr)}</div></div></div>
  <div class="card note">${t("flow")}: 💵 ${fmt(c.cash)} · 🏦 ${fmt(c.bank)}</div>
  ${r.length?`<div class="card wrap"><table><tr><th>${t("item")}</th><th>🔴 ${t("bought")}</th><th>🟢 ${t("sold")}</th></tr>${r.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.b}</td><td>${x.s}</td></tr>`).join("")}</table></div>`:`<p class="note">${t("none")}</p>`}`}
+function profitOf(list){const ac=avgCost(),c=calc(list);let cogs=0;list.forEach(function(e){if(isS(e.type)&&e.item){const k=e.item.trim().toLowerCase();cogs+=(+e.qty||0)*(ac[k]||0)}});return {sales:c.sales,exp:c.exp,cogs:cogs,profit:c.sales-cogs-c.exp}}
 function avgCost(){const m={};allE().forEach(e=>{if(e.type==="purchase"&&e.item&&(+e.qty)>0){const k=e.item.trim().toLowerCase();m[k]=m[k]||{a:0,q:0};m[k].a+=(+e.amt)||0;m[k].q+=+e.qty}});const o={};Object.keys(m).forEach(k=>{o[k]=m[k].q?m[k].a/m[k].q:0});return o}
 var sfl="all",sq="";
 document.addEventListener("click",e=>{const b=e.target.closest("[data-sf]");if(b){sfl=b.dataset.sf;render()}});
@@ -817,6 +831,49 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
   .observe(document.body,{childList:true,subtree:true,characterData:true});
  ["alert","confirm","prompt"].forEach(function(f){var o=window[f];window[f]=function(m,d){if(m)m=fix(String(m));return o.call(window,m,d)}});
  setTimeout(run,300);
+})();
+</script>
+<script>
+/* Settings page: each option is an accordion; only one opens at a time (name="set") */
+(function(){
+ function sec(title,body){return '<details class="acc" name="set"><summary>'+title+'</summary><div class="acc-body">'+body+'</div></details>'}
+ function fillMemo(){
+  try{db.collection("settings").doc("memo").get().then(function(d){
+   if(!d.exists)return;var x=d.data(),g=function(i){return document.getElementById(i)};
+   if(g("x_mn"))g("x_mn").value=x.shop||"";if(g("x_ma"))g("x_ma").value=x.addr||"";
+   if(g("x_mp")&&Array.isArray(x.phones))g("x_mp").value=x.phones.join("\n");
+  })}catch(e){}
+ }
+ setV=function(){
+  var u=myUser||{},M=isMaster(),O=isOwner();
+  var top='<div class="set-top"><button class="s" id="lg2">'+t("lang")+'</button><button class="r" id="out">'+t("out")+'</button></div>';
+  var prof='<label>নাম</label><input id="x_n" maxlength="30" value="'+esc(u.name||"")+'">'
+   +(M?'':'<label>মোবাইল নম্বর (লগইনের নম্বর)</label><input id="x_m" type="tel" inputmode="numeric" maxlength="15" value="'+esc(u.phone||"")+'">')
+   +'<label>ঠিকানা</label><input id="x_a" maxlength="100" value="'+esc(u.address||"")+'">'
+   +(M?'':'<label>এখনকার পাসওয়ার্ড (নম্বর বদলাতে লাগবে)</label><input id="x_cp" type="password" autocomplete="current-password">')
+   +'<div class="err" id="x_pe"></div><button class="p" id="x_psv" style="margin-top:10px">সংরক্ষণ</button>';
+  var pw='<label>এখনকার পাসওয়ার্ড</label><input id="x_wo" type="password" autocomplete="current-password">'
+   +'<label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)</label><input id="x_wn" type="password" autocomplete="new-password">'
+   +'<div class="err" id="x_we"></div><button class="p" id="x_wsv" style="margin-top:10px">পাসওয়ার্ড বদলান</button>';
+  var memo=M?('<label>দোকানের নাম</label><input id="x_mn" maxlength="60">'
+   +'<label>ঠিকানা</label><input id="x_ma" maxlength="120">'
+   +'<label>নম্বর (প্রতি লাইনে একটা)</label><textarea id="x_mp" rows="3" maxlength="300" style="width:100%;font:inherit;padding:9px;border-radius:8px"></textarea>'
+   +'<div class="err" id="x_mse"></div><button class="p" id="x_msv" style="margin-top:10px">সংরক্ষণ</button>')
+   :'<p class="note">শুধু মূল মালিক মেমোর তথ্য বদলাতে পারবেন।</p>';
+  var txt='<p class="note">লেখার আকার ও ফন্ট পরের ধাপে যোগ হবে।</p>';
+  var colors='<div style="display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px">'+COLORS.map(function(c){return '<button data-bg="'+c+'" style="width:38px;height:38px;padding:0;background:'+c+';border:2px solid #ddd;border-radius:50%"></button>'}).join("")+'</div>'
+   +'<input id="bgp" type="color" value="#f6f7f9" style="height:44px;width:100%"><button class="s" data-bg="" style="margin-top:8px">'+t("rst")+'</button>';
+  var save=O?'<button class="p" id="exc" style="margin-bottom:8px">'+t("exc")+'</button><button class="p" id="exj">'+t("exj")+'</button>':'<p class="note">শুধু মালিক ফাইল সেভ করতে পারবেন।</p>';
+  setTimeout(fillMemo,0);
+  return '<div class="set-page">'+top
+   +sec("প্রোফাইল বদলান",prof)
+   +sec("পাসওয়ার্ড বদলান",pw)
+   +(M?sec("মেমোর তথ্য",memo):"")
+   +sec("লেখার আকার ও ফরম্যাট",txt)
+   +sec("রঙ বদলান",colors)
+   +(O?sec("ফাইল সেভ",save):"")
+   +'</div>';
+ };
 })();
 </script>
 </body></html>
