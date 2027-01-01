@@ -928,8 +928,9 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
  });
  function row(l,v){return '<div style="display:flex;justify-content:space-between;gap:8px;padding:2px 0"><span>'+l+'</span><b>'+v+'</b></div>'}
  function open(e){
+  var key=e.memo||e.id,grp=allE().filter(function(x){return (x.memo||x.id)===key&&x.uid===e.uid}).sort(function(a,b){return (a.t||0)-(b.t||0)});
   var c=CFG,p=e.party?allP().filter(function(x){return x.id===e.party})[0]:null;
-  var qty=+e.qty||0,amt=+e.amt||0,rate=qty?Math.round(amt/qty):"",paid=pd(e),due=amt-paid;
+  var qty=grp.reduce(function(s2,x){return s2+(+x.qty||0)},0),amt=grp.reduce(function(s2,x){return s2+(+x.amt||0)},0),rate="",paid=grp.reduce(function(s2,x){return s2+pd(x)},0),due=amt-paid;
   var no=String(e.id).slice(-5).toUpperCase();
   var mobs=[c.mob1,c.mob2].filter(Boolean).map(E2).join(" · ");
   var ov=document.createElement("div");ov.id="mm_ov";
@@ -949,7 +950,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
    +'<div style="display:flex;padding:2px 0"><span>'+E2(c.lName)+':</span><span style="flex:1;border-bottom:1px dotted #777;margin-left:6px">'+(p?E2(p.name):"")+'</span></div>'
    +'<div style="display:flex;padding:2px 0"><span>'+E2(c.lAddr)+':</span><span style="flex:1;border-bottom:1px dotted #777;margin-left:6px">'+(p&&p.addr?E2(p.addr):"")+'</span></div></div>'
    +'<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px"><tr><th '+th+' style="width:12%">'+E2(c.cNo)+'</th><th '+th+'>'+E2(c.cDesc)+'</th><th '+th+' style="width:16%">'+E2(c.cQty)+'</th><th '+th+' style="width:16%">'+E2(c.cRate)+'</th><th '+th+' style="width:20%">'+E2(c.cAmt)+'</th></tr>'
-   +'<tr><td '+tc+'>1</td><td '+tl+'>'+E2(e.item||"")+'</td><td '+tc+'>'+(qty||"")+'</td><td '+tc+'>'+rate+'</td><td '+tc+'>'+amt+'</td></tr>'
+   +grp.map(function(x,i){var q2=+x.qty||0,a2=+x.amt||0,r2=q2?Math.round(a2/q2):"";return '<tr><td '+tc+'>'+(i+1)+'</td><td '+tl+'>'+E2(x.item||"")+'</td><td '+tc+'>'+(q2||"")+'</td><td '+tc+'>'+r2+'</td><td '+tc+'>'+a2+'</td></tr>'}).join("")
    +blank
    +'<tr><td colspan="4" '+tl.replace("text-align:left","text-align:right")+'><b>'+E2(c.fTot)+'</b></td><td '+tc+'><b>'+amt+'</b></td></tr>'
    +'<tr><td colspan="4" '+tl.replace("text-align:left","text-align:right")+'>'+E2(c.fPaid)+'</td><td '+tc+'>'+paid+'</td></tr>'
@@ -959,13 +960,22 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
    +'<div style="text-align:center;font-size:12px;margin-top:8px">'+E2(c.fThanks)+'</div>'
    +(c.fNote?'<div style="text-align:center;font-size:12px;background:'+c.headBg+';margin-top:6px;padding:4px;border-radius:4px">'+E2(c.fNote)+'</div>':'')
    +'</div>';
-  var barHtml='<div class="mm_np" style="max-width:420px;margin:10px auto;background:#fff;padding:10px;border-radius:12px"><div style="display:flex;gap:8px;margin-bottom:8px"><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="text" checked> টেক্সট</label><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="pic"> ছবি</label></div><div style="display:flex;gap:8px"><button id="mm_sh" style="flex:2;padding:12px;background:#25d366;color:#fff;border:0;border-radius:10px;font-weight:700">📤 শেয়ার</button><button id="mm_pr" style="flex:2;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;font-weight:700">🖨️ প্রিন্ট</button><button id="mm_cl" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff">বন্ধ</button></div></div>';
+  var barHtml='<div class="mm_np" style="max-width:420px;margin:10px auto;background:#fff;padding:10px;border-radius:12px"><div style="display:flex;gap:8px;margin-bottom:8px"><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="text" checked> টেক্সট</label><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="pic"> ছবি</label></div><div style="display:flex;gap:8px"><button id="mm_sh" style="flex:2;padding:12px;background:#25d366;color:#fff;border:0;border-radius:10px;font-weight:700">📤 শেয়ার</button><button id="mm_add" style="flex:2;padding:12px;background:#f59e0b;color:#111;border:0;border-radius:10px;font-weight:700">➕ আইটেম যোগ</button><button id="mm_pr" style="flex:2;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;font-weight:700">🖨️ প্রিন্ট</button><button id="mm_cl" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff">বন্ধ</button></div></div>';
   ov.innerHTML=memoHtml+barHtml;
   document.body.appendChild(ov);
   var getMode=function(){var r=ov.querySelector('input[name="mm_mode"]:checked');return r?r.value:"text"};
-  var textOf=function(){return ["*"+c.shop+"* — "+c.title,(c.prop?"প্রোঃ "+c.prop:""),(mobs?mobs.replace(/ · /g,"\n"):""),(c.addr||""),"",c.lNo+": "+no+"   "+c.lDate+": "+(e.date||""),c.lName+": "+(p?p.name:"—"),c.lAddr+": "+(p&&p.addr?p.addr:"—"),"",c.cDesc+": "+(e.item||"")+" × "+qty+"   "+c.cAmt+": "+amt,c.fTot+": "+amt+" টাকা",(paid!==amt?c.fPaid+": "+paid+"   "+c.fDue+": "+due:""),"",c.fThanks].filter(function(x){return x!==""}).join("\n")};
+  var textOf=function(){return ["*"+c.shop+"* — "+c.title,(c.prop?"প্রোঃ "+c.prop:""),(mobs?mobs.replace(/ · /g,"\n"):""),(c.addr||""),"",c.lNo+": "+no+"   "+c.lDate+": "+(e.date||""),c.lName+": "+(p?p.name:"—"),c.lAddr+": "+(p&&p.addr?p.addr:"—"),"",grp.map(function(x){return (x.item||"")+" × "+(+x.qty||0)+" = "+(+x.amt||0)}).join("\n"),c.fTot+": "+amt+" টাকা",(paid!==amt?c.fPaid+": "+paid+"   "+c.fDue+": "+due:""),"",c.fThanks].filter(function(x){return x!==""}).join("\n")};
   document.getElementById("mm_pr").onclick=function(){window.print()};
   document.getElementById("mm_cl").onclick=function(){ov.remove()};
+  document.getElementById("mm_add").onclick=async function(){
+   var it=prompt("মালের নাম");if(!it||!it.trim())return;
+   var q=parseInt(prompt("পরিমাণ (পিস)","1")||"0",10);var a=parseFloat(prompt("মোট টাকা","0")||"0");
+   if(!(a>=0)){alert("সঠিক টাকা লিখুন");return}
+   var nid="m"+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
+   var ent={id:nid,t:Date.now(),type:e.type,amt:a,acct:e.acct||"cash",date:e.date||today(),note:"",item:it.trim(),qty:q||0,memo:key,party:e.party||"",by:me};
+   var ok=await mutate(e.uid,function(x,lg){x.entries.push(ent);lg("add",null,ent)});
+   if(ok){ov.remove();open(e)}
+  };
   document.getElementById("mm_sh").onclick=async function(){
    var btn=this;
    if(getMode()==="text"){
@@ -1035,5 +1045,9 @@ window.addEventListener("error",function(e){
   d.textContent=(d.textContent?d.textContent+"\n":"")+(e.message||"")+" | "+(e.filename||"")+" line "+(e.lineno||"");
  }catch(x){}
 });
+</script>
+<script>
+/* remove the old memo overlay if it ever appears */
+(function(){var mo=new MutationObserver(function(){var o=document.getElementById("x_memo");if(o)o.remove()});mo.observe(document.body,{childList:true});})();
 </script>
 </body></html>
