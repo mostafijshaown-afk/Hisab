@@ -931,10 +931,31 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
    +(paid!==amt?'<div style="padding:0 10px 6px;font-size:13px">'+E2(c.fPaid)+': '+fmt(paid)+' · '+E2(c.fDue)+': '+fmt(due)+'</div>':'')
    +'<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:18px 10px 12px;font-size:13px"><span>'+E2(c.fThanks)+'</span><span style="border-top:1px solid #222;padding-top:3px">'+E2(c.fSign)+'</span></div>'
    +(c.fNote?'<div style="background:'+c.headBg+';padding:6px 10px;text-align:center;font-size:12px">'+E2(c.fNote)+'</div>':'')
-   +'</div><div class="mm_np" style="max-width:420px;margin:10px auto;display:flex;gap:8px"><button id="mm_pr" style="flex:2;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;font-weight:700">🖨️ প্রিন্ট</button><button id="mm_cl" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff">বন্ধ</button></div>';
+   +'</div><div class="mm_np" style="max-width:420px;margin:10px auto;background:#fff;padding:10px;border-radius:12px"><div style="display:flex;gap:8px;margin-bottom:8px"><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="text" checked> টেক্সট</label><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="pic"> ছবি</label></div><div style="display:flex;gap:8px"><button id="mm_sh" style="flex:2;padding:12px;background:#25d366;color:#fff;border:0;border-radius:10px;font-weight:700">📤 শেয়ার</button><button id="mm_pr" style="flex:2;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;font-weight:700">🖨️ প্রিন্ট</button><button id="mm_cl" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff">বন্ধ</button></div></div>';
   document.body.appendChild(ov);
+  var getMode=function(){var r=ov.querySelector('input[name="mm_mode"]:checked');return r?r.value:"text"};
+  var textOf=function(){return ["*"+c.shop+"* — "+c.title,(c.prop?"প্রোঃ "+c.prop:""),(mobs?mobs.replace(/ · /g,"\n"):""),(c.addr||""),"",c.lNo+": "+no+"   "+c.lDate+": "+(e.date||""),c.lName+": "+(p?p.name:"—"),c.lAddr+": "+(p&&p.addr?p.addr:"—"),"",c.cDesc+": "+(e.item||"")+" × "+qty+"   "+c.cAmt+": "+amt,c.fTot+": "+amt+" টাকা",(paid!==amt?c.fPaid+": "+paid+"   "+c.fDue+": "+due:""),"",c.fThanks].filter(function(x){return x!==""}).join("\n")};
   document.getElementById("mm_pr").onclick=function(){window.print()};
   document.getElementById("mm_cl").onclick=function(){ov.remove()};
+  document.getElementById("mm_sh").onclick=async function(){
+   var btn=this;
+   if(getMode()==="text"){
+    var txt=textOf();
+    if(navigator.share){navigator.share({text:txt}).catch(function(){})}
+    else{window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank")}
+    return;
+   }
+   btn.textContent="…";
+   try{
+    if(!window.html2canvas){await new Promise(function(res,rej){var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
+    var cv=await html2canvas(document.getElementById("mm_memo"),{backgroundColor:"#fff",scale:2});
+    var bl=await new Promise(function(r){cv.toBlob(r,"image/png")});
+    var fl=new File([bl],"memo-"+no+".png",{type:"image/png"});
+    if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],title:"মেমো"})}
+    else{var a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="memo-"+no+".png";a.click()}
+   }catch(er){alert("ছবি বানানো যায়নি। প্রিন্ট বা স্ক্রিনশট ব্যবহার করুন।")}
+   btn.textContent="📤 শেয়ার";
+  };
  }
  var st=document.createElement("style");st.textContent="@media print{body>*:not(#mm_ov){display:none!important}#mm_ov{position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}.mm_np{display:none!important}}";document.head.appendChild(st);
  document.addEventListener("click",function(ev){
