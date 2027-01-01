@@ -267,6 +267,24 @@ nav button.fabc{background:linear-gradient(135deg,#22c55e,#0a7a3a) !important;bo
 .set-page input,.set-page select,.set-page textarea{background:#fff !important;color:#111 !important;border:1px solid #ddd !important;box-shadow:none !important}
 .card[style*="background:var(--ac)"]{background:var(--ac) !important;color:#fff !important;border:0 !important}
 .card[style*="background:var(--ac)"] *{color:#fff !important}
+
+/* ===== Slim layout (font sizes unchanged) ===== */
+body{padding-left:0 !important;padding-right:0 !important}
+main{padding:8px !important}
+header{padding:10px 12px 12px !important}
+.card,.panel{margin:8px 10px !important;padding:12px !important;border-radius:16px !important;margin-bottom:8px !important}
+.line{padding:8px 0 !important}
+.row{padding:8px 0 !important}
+.sec-h{margin:10px 2px 6px !important}
+.kpis{gap:6px !important;margin:0 10px 8px !important}
+.kpi{padding:10px !important}
+.hero2{margin:10px !important;padding:16px !important;border-radius:18px !important}
+.h2v{font-size:30px !important}
+.tx{padding:8px 0 !important}
+.chips{padding:2px 10px 8px !important}
+.set-page{margin:0 !important;padding:8px 0 16px !important}
+.acc summary{padding:12px 10px !important}
+.acc-body{padding:2px 10px 12px !important}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -964,6 +982,37 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
   var e=allE().filter(function(x){return x.id===el.dataset.xmemo&&x.uid===el.dataset.xu})[0];
   if(e)open(e);
  },true);
+})();
+</script>
+<script>
+/* Header: profile photo (or first letter), name; tap → Profile Change */
+(function(){
+ function upd(){
+  var h=document.querySelector("header");if(!h)return;
+  var hr=h.querySelector(".hr");if(!hr)return;
+  var old=document.getElementById("hav");if(old)old.style.display="none";
+  var u=myUser||{},ok=authed&&myUser&&myUser.status==="approved";
+  var box=document.getElementById("hu");
+  if(!ok){if(box)box.remove();return}
+  if(!box){
+   box=document.createElement("div");box.id="hu";
+   box.style.cssText="display:flex;align-items:center;gap:6px;cursor:pointer;margin-right:4px";
+   hr.insertBefore(box,hr.firstChild);
+   box.onclick=function(){
+    tab="set";render();
+    setTimeout(function(){
+     var d=Array.prototype.slice.call(document.querySelectorAll("details.acc")).filter(function(x){var sm=x.querySelector("summary");return sm&&sm.textContent.indexOf("প্রোফাইল")>=0})[0];
+     if(d)d.open=true;
+    },60);
+   };
+  }
+  var nm=u.name||"",ph=u.photo||"";
+  box.innerHTML=(ph?'<img src="'+ph+'" alt="" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.7)">'
+   :'<span style="width:36px;height:36px;border-radius:50%;background:#fff;color:#0a7a3a;display:inline-flex;align-items:center;justify-content:center;font-weight:800">'+esc((nm||"?").charAt(0).toUpperCase())+'</span>')
+   +'<span style="color:#fff;font-size:13px;font-weight:600;max-width:90px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">'+esc(nm)+'</span>';
+ }
+ var _r=render;
+ render=function(){_r();try{upd()}catch(e){console.log("hdr",e)}};
 })();
 </script>
 </body></html>
