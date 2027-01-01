@@ -265,6 +265,8 @@ nav button.fabc{background:linear-gradient(135deg,#22c55e,#0a7a3a) !important;bo
 .acc-body{padding:4px 14px 18px;color:#111}
 .acc-body label{color:#444;display:block;margin-top:8px}
 .set-page input,.set-page select,.set-page textarea{background:#fff !important;color:#111 !important;border:1px solid #ddd !important;box-shadow:none !important}
+.card[style*="background:var(--ac)"]{background:var(--ac) !important;color:#fff !important;border:0 !important}
+.card[style*="background:var(--ac)"] *{color:#fff !important}
 </style><script src="config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
@@ -563,7 +565,7 @@ function navHTML(){
  return items.map(([k,ic])=>{const on=k==="more"?onMore:tab===k;return `<button class="${on?'on':''}${k==="add"?' fabc':''}" data-t="${k}"><span class="ni">${ic}</span><span>${navLabel(k)}</span></button>`}).join("");
 }
 function moreV(){
- const list=[["month","📅"],["party","👥"],["other","💸"],["log","📝"],["rep","📈"],["emp","🧑‍💼"],["req","🛂"],["set","⚙️"]].filter(([k])=>k!=="req"||isMaster());
+ const list=[["buy","🔴"],["month","📅"],["party","👥"],["other","💸"],["log","📝"],["rep","📈"],["emp","🧑‍💼"],["req","🛂"],["set","⚙️"]].filter(([k])=>k!=="req"||isMaster());
  return `<div class="card">${list.map(([k,ic])=>`<button data-t="${k}" style="width:100%;text-align:left;display:flex;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:none;padding:14px 4px;font-weight:700;font-size:16px"><span style="font-size:22px">${ic}</span><span>${navLabel(k)}</span><span style="margin-left:auto;color:var(--mu)">›</span></button>`).join("")}</div>`;
 }
 function render(){document.getElementById("ttl").textContent=t("app");document.getElementById("lg").textContent=t("lang");const _sb=document.getElementById("sub");if(_sb)_sb.textContent=navLabel(tab);const _hv=document.getElementById("hav");if(_hv){const _ph=(myUser&&myUser.photo)||"";_hv.style.display=_ph?"":"none";if(_ph)_hv.src=_ph}
@@ -847,7 +849,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
  setV=function(){
   var u=myUser||{},M=isMaster(),O=isOwner();
   var top='<div class="set-top"><button class="s" id="lg2">'+t("lang")+'</button><button class="r" id="out">'+t("out")+'</button></div>';
-  var prof='<label>নাম</label><input id="x_n" maxlength="30" value="'+esc(u.name||"")+'">'
+  var prof='<div class="phc"><img id="x_prev" class="av big" src="'+esc(u.photo||"")+'" alt=""><span>📷</span><input id="x_ph" type="file" accept="image/*" style="position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;margin:0;padding:0;border:0;cursor:pointer"></div><label>নাম</label><input id="x_n" maxlength="30" value="'+esc(u.name||"")+'">'
    +(M?'':'<label>মোবাইল নম্বর (লগইনের নম্বর)</label><input id="x_m" type="tel" inputmode="numeric" maxlength="15" value="'+esc(u.phone||"")+'">')
    +'<label>ঠিকানা</label><input id="x_a" maxlength="100" value="'+esc(u.address||"")+'">'
    +(M?'':'<label>এখনকার পাসওয়ার্ড (নম্বর বদলাতে লাগবে)</label><input id="x_cp" type="password" autocomplete="current-password">')
