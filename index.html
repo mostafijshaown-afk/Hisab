@@ -961,7 +961,10 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
    +(c.fNote?'<div style="text-align:center;font-size:12px;background:'+c.headBg+';margin-top:6px;padding:4px;border-radius:4px">'+E2(c.fNote)+'</div>':'')
    +'</div>';
   var barHtml='<div class="mm_np" style="max-width:420px;margin:10px auto;background:#fff;padding:10px;border-radius:12px"><div style="display:flex;gap:8px;margin-bottom:8px"><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="text" checked> টেক্সট</label><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="pic"> ছবি</label></div><div style="display:flex;gap:8px"><button id="mm_sh" style="flex:2;padding:12px;background:#25d366;color:#fff;border:0;border-radius:10px;font-weight:700">📤 শেয়ার</button><button id="mm_add" style="flex:2;padding:12px;background:#f59e0b;color:#111;border:0;border-radius:10px;font-weight:700">➕ আইটেম যোগ</button><button id="mm_pr" style="flex:2;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;font-weight:700">🖨️ প্রিন্ট</button><button id="mm_cl" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff">বন্ধ</button></div></div>';
-  ov.innerHTML=memoHtml+barHtml;
+  ov.innerHTML='<div style="max-width:420px;margin:0 auto"><iframe id="mm_fr" style="width:100%;border:0;background:#fff;min-height:600px"></iframe></div>'+barHtml;
+  var fr=document.getElementById("mm_fr");
+  fr.srcdoc='<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#fff;color:#111;font-family:"Hind Siliguri","Noto Sans Bengali",sans-serif}</style></head><body>'+memoHtml+'</body></html>';
+  fr.onload=function(){try{fr.style.height=(fr.contentDocument.body.scrollHeight+10)+"px"}catch(x){}};
   document.body.appendChild(ov);
   var getMode=function(){var r=ov.querySelector('input[name="mm_mode"]:checked');return r?r.value:"text"};
   var textOf=function(){return ["*"+c.shop+"* — "+c.title,(c.prop?"প্রোঃ "+c.prop:""),(mobs?mobs.replace(/ · /g,"\n"):""),(c.addr||""),"",c.lNo+": "+no+"   "+c.lDate+": "+(e.date||""),c.lName+": "+(p?p.name:"—"),c.lAddr+": "+(p&&p.addr?p.addr:"—"),"",grp.map(function(x){return (x.item||"")+" × "+(+x.qty||0)+" = "+(+x.amt||0)}).join("\n"),c.fTot+": "+amt+" টাকা",(paid!==amt?c.fPaid+": "+paid+"   "+c.fDue+": "+due:""),"",c.fThanks].filter(function(x){return x!==""}).join("\n")};
@@ -987,7 +990,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
    btn.textContent="…";
    try{
     if(!window.html2canvas){await new Promise(function(res,rej){var sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
-    var cv=await html2canvas(document.getElementById("mm_memo"),{backgroundColor:"#fff",scale:2});
+    var cv=await html2canvas(document.getElementById("mm_fr").contentDocument.getElementById("mm_memo"),{backgroundColor:"#fff",scale:2});
     var bl=await new Promise(function(r){cv.toBlob(r,"image/png")});
     var fl=new File([bl],"memo-"+no+".png",{type:"image/png"});
     if(navigator.canShare&&navigator.canShare({files:[fl]})){await navigator.share({files:[fl],title:"মেমো"})}
