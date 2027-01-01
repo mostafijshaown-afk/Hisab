@@ -895,7 +895,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 <script>
 /* Memo: every text and colour is editable in Settings → মেমোর তথ্য. Opens the memo from the 🧾 button. */
 (function(){
- var DEF={shop:"",addr:"",prop:"",mob1:"",mob2:"",tag:"",title:"CASH MEMO",headBg:"#dcfce7",shopClr:"#15803d",tblBg:"#1e3a8a",tblTxt:"#ffffff",cNo:"সংখ্যা",cDesc:"মালের বিবরণ",cQty:"পরিমাণ",cRate:"দর",cAmt:"টাকা",lName:"নাম",lAddr:"ঠিকানা",lNo:"মেমো নং",lDate:"তারিখ",fTot:"মোট",fWords:"কথায়",fPaid:"নগদ পেয়েছি",fDue:"বাকি",fThanks:"ধন্যবাদ আবার আসবেন",fSign:"বিক্রেতার স্বাক্ষর",fNote:""};
+ var DEF={shop:"",addr:"",prop:"",mob1:"",mob2:"",tag:"",title:"CASH MEMO",headBg:"#dcfce7",shopClr:"#15803d",tblBg:"#1e3a8a",tblTxt:"#ffffff",cNo:"সংখ্যা",cDesc:"মালের বিবরণ",cQty:"পরিমাণ",cRate:"দর",cAmt:"টাকা",lName:"নাম",lAddr:"ঠিকানা",lNo:"মেমো নং",lDate:"তারিখ",fTot:"মোট",fWords:"কথায়",fPaid:"নগদ পেয়েছি",fDue:"বাকি",fThanks:"ধন্যবাদ আবার আসবেন",fSign:"বিক্রেতার স্বাক্ষর",fNote:"",rowsN:"6"};
  var CFG=Object.assign({},DEF),loaded=false,KEYS=Object.keys(DEF),COLK={headBg:1,shopClr:1,tblBg:1,tblTxt:1};
  function E2(x){return String(x==null?"":x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
  function loadCfg(){
@@ -915,7 +915,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
    +'<div style="font-weight:700;margin:12px 0 4px">উপরের লেখা</div>'+inp("title","মেমোর উপরের লেখা")
    +'<div style="font-weight:700;margin:12px 0 4px">রং</div>'+col("headBg","উপরের অংশের রং")+col("shopClr","দোকানের নামের রং")+col("tblBg","টেবিলের হেডারের রং")+col("tblTxt","টেবিলের লেখার রং")
    +'<div style="font-weight:700;margin:12px 0 4px">টেবিলের কলাম</div>'+inp("cNo","সংখ্যা")+inp("cDesc","মালের বিবরণ")+inp("cQty","পরিমাণ")+inp("cRate","দর")+inp("cAmt","টাকা")
-   +'<div style="font-weight:700;margin:12px 0 4px">নিচের লেখা</div>'+inp("lName","নাম")+inp("lAddr","ঠিকানা")+inp("lNo","মেমো নং")+inp("lDate","তারিখ")+inp("fTot","মোট")+inp("fWords","কথায়")+inp("fPaid","নগদ পেয়েছি")+inp("fDue","বাকি")+inp("fThanks","ধন্যবাদ লেখা")+inp("fSign","স্বাক্ষরের লেখা")+inp("fNote","আরেকটা নিচের লাইন (ঐচ্ছিক)")
+   +'<div style="font-weight:700;margin:12px 0 4px">নিচের লেখা</div>'+inp("lName","নাম")+inp("lAddr","ঠিকানা")+inp("lNo","মেমো নং")+inp("lDate","তারিখ")+inp("fTot","মোট")+inp("fWords","কথায়")+inp("fPaid","নগদ পেয়েছি")+inp("fDue","বাকি")+inp("fThanks","ধন্যবাদ লেখা")+inp("fSign","স্বাক্ষরের লেখা")+inp("fNote","আরেকটা নিচের লাইন (ঐচ্ছিক)")+inp("rowsN","টেবিলের খালি লাইন সংখ্যা")
    +'<div class="err" id="mc_err"></div><button class="p" id="mc_save" style="margin-top:10px">সংরক্ষণ</button>';
  };
  document.addEventListener("click",async function(ev){
@@ -934,22 +934,33 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
   var mobs=[c.mob1,c.mob2].filter(Boolean).map(E2).join(" · ");
   var ov=document.createElement("div");ov.id="mm_ov";
   ov.style.cssText="position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.6);overflow:auto;padding:10px";
-  ov.innerHTML='<div id="mm_memo" style="max-width:420px;margin:0 auto;background:#fff;color:#111;font-family:\'Hind Siliguri\',sans-serif;border:2px solid #222">'
-   +'<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font-size:12px"><span style="border:1.5px solid #222;border-radius:20px;padding:2px 10px;font-weight:700">'+E2(c.title)+'</span><span style="text-align:right">'+mobs+'</span></div>'
-   +'<div style="background:'+c.headBg+';padding:12px 10px;text-align:center"><div style="font-size:26px;font-weight:800;color:'+c.shopClr+';line-height:1.2">'+E2(c.shop)+'</div>'
-   +(c.tag?'<div style="font-size:13px;color:'+c.shopClr+';font-weight:700;margin-top:2px">'+E2(c.tag)+'</div>':'')
-   +(c.prop?'<div style="margin-top:6px;display:inline-block;border:1px solid #222;border-radius:20px;padding:2px 12px;font-size:13px">প্রোঃ '+E2(c.prop)+'</div>':'')
-   +(c.addr?'<div style="font-size:12px;margin-top:4px">'+E2(c.addr)+'</div>':'')+'</div>'
-   +'<div style="padding:8px 10px;font-size:14px">'+row(E2(c.lNo)+': <b>'+no+'</b>',E2(c.lDate)+': '+E2(e.date||""))
-   +row(E2(c.lName)+': <b>'+(p?E2(p.name):"—")+'</b>','')+row(E2(c.lAddr)+': <b>'+(p&&p.addr?E2(p.addr):"—")+'</b>','')+'</div>'
-   +'<table style="width:100%;border-collapse:collapse;font-size:14px"><tr style="background:'+c.tblBg+';color:'+c.tblTxt+'"><th style="padding:6px;border:1px solid #222;width:12%">'+E2(c.cNo)+'</th><th style="padding:6px;border:1px solid #222;text-align:left">'+E2(c.cDesc)+'</th><th style="padding:6px;border:1px solid #222;width:14%">'+E2(c.cQty)+'</th><th style="padding:6px;border:1px solid #222;width:14%">'+E2(c.cRate)+'</th><th style="padding:6px;border:1px solid #222;width:18%">'+E2(c.cAmt)+'</th></tr>'
-   +'<tr><td style="padding:8px;border:1px solid #222;text-align:center">1</td><td style="padding:8px;border:1px solid #222">'+E2(e.item||"")+'</td><td style="padding:8px;border:1px solid #222;text-align:center">'+(qty||"")+'</td><td style="padding:8px;border:1px solid #222;text-align:center">'+rate+'</td><td style="padding:8px;border:1px solid #222;text-align:center">'+amt+'</td></tr>'
-   +'<tr><td colspan="4" style="padding:8px;border:1px solid #222;text-align:right;font-weight:800">'+E2(c.fTot)+'</td><td style="padding:8px;border:1px solid #222;text-align:center;font-weight:800">'+fmt(amt)+'</td></tr></table>'
-   +'<div style="padding:8px 10px;font-size:13px">'+E2(c.fWords)+': ________________________________________</div>'
-   +(paid!==amt?'<div style="padding:0 10px 6px;font-size:13px">'+E2(c.fPaid)+': '+fmt(paid)+' · '+E2(c.fDue)+': '+fmt(due)+'</div>':'')
-   +'<div style="display:flex;justify-content:space-between;align-items:flex-end;padding:18px 10px 12px;font-size:13px"><span>'+E2(c.fThanks)+'</span><span style="border-top:1px solid #222;padding-top:3px">'+E2(c.fSign)+'</span></div>'
-   +(c.fNote?'<div style="background:'+c.headBg+';padding:6px 10px;text-align:center;font-size:12px">'+E2(c.fNote)+'</div>':'')
-   +'</div><div class="mm_np" style="max-width:420px;margin:10px auto;background:#fff;padding:10px;border-radius:12px"><div style="display:flex;gap:8px;margin-bottom:8px"><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="text" checked> টেক্সট</label><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="pic"> ছবি</label></div><div style="display:flex;gap:8px"><button id="mm_sh" style="flex:2;padding:12px;background:#25d366;color:#fff;border:0;border-radius:10px;font-weight:700">📤 শেয়ার</button><button id="mm_pr" style="flex:2;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;font-weight:700">🖨️ প্রিন্ট</button><button id="mm_cl" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff">বন্ধ</button></div></div>';
+  var rowsN=parseInt(c.rowsN,10);if(!(rowsN>=0))rowsN=6;
+  var blank="";for(var i=0;i<rowsN;i++){blank+='<tr><td style="height:22px;border:1px solid #222"></td><td style="border:1px solid #222"></td><td style="border:1px solid #222"></td><td style="border:1px solid #222"></td><td style="border:1px solid #222"></td></tr>'}
+  var tc='style="border:1px solid #222;padding:2px 4px;text-align:center;height:22px"';
+  var tl='style="border:1px solid #222;padding:2px 4px;text-align:left;height:22px"';
+  var th='style="background:'+c.tblBg+';color:'+c.tblTxt+';font-weight:700;padding:5px 3px;border:1px solid #222"';
+  var memoHtml='<div id="mm_memo" style="max-width:420px;margin:0 auto;background:#fff;color:#111;border:2px solid #222;padding:10px;font-family:\'Hind Siliguri\',sans-serif;font-size:13px">'
+   +'<div style="display:flex;justify-content:space-between;align-items:flex-start;font-size:12px;line-height:1.4"><span style="border:1.5px solid #222;border-radius:20px;padding:2px 12px;font-weight:700">'+E2(c.title)+'</span><span style="text-align:right">'+mobs+'</span></div>'
+   +'<div style="text-align:center;margin:6px 0 2px;background:'+c.headBg+';padding:6px 4px;border-radius:6px"><div style="font-size:26px;font-weight:800;color:'+c.shopClr+';line-height:1.15">'+E2(c.shop)+'</div>'
+   +(c.tag?'<div style="font-size:12px;color:#333">'+E2(c.tag)+'</div>':'')
+   +(c.prop?'<div style="display:inline-block;margin-top:4px;border:1px solid #222;border-radius:20px;padding:1px 12px;font-size:12px">প্রোঃ '+E2(c.prop)+'</div>':'')
+   +(c.addr?'<div style="font-size:12px;margin-top:2px">'+E2(c.addr)+'</div>':'')+'</div>'
+   +'<div style="font-size:13px;margin-top:8px;border-top:1px solid #222;border-bottom:1px solid #222;padding:5px 0"><div style="display:flex;justify-content:space-between;padding:2px 0"><span>'+E2(c.lNo)+': <b>'+no+'</b></span><span>'+E2(c.lDate)+': <b>'+E2(e.date||"")+'</b></span></div>'
+   +'<div style="display:flex;padding:2px 0"><span>'+E2(c.lName)+':</span><span style="flex:1;border-bottom:1px dotted #777;margin-left:6px">'+(p?E2(p.name):"")+'</span></div>'
+   +'<div style="display:flex;padding:2px 0"><span>'+E2(c.lAddr)+':</span><span style="flex:1;border-bottom:1px dotted #777;margin-left:6px">'+(p&&p.addr?E2(p.addr):"")+'</span></div></div>'
+   +'<table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:6px"><tr><th '+th+' style="width:12%">'+E2(c.cNo)+'</th><th '+th+'>'+E2(c.cDesc)+'</th><th '+th+' style="width:16%">'+E2(c.cQty)+'</th><th '+th+' style="width:16%">'+E2(c.cRate)+'</th><th '+th+' style="width:20%">'+E2(c.cAmt)+'</th></tr>'
+   +'<tr><td '+tc+'>1</td><td '+tl+'>'+E2(e.item||"")+'</td><td '+tc+'>'+(qty||"")+'</td><td '+tc+'>'+rate+'</td><td '+tc+'>'+amt+'</td></tr>'
+   +blank
+   +'<tr><td colspan="4" '+tl.replace("text-align:left","text-align:right")+'><b>'+E2(c.fTot)+'</b></td><td '+tc+'><b>'+amt+'</b></td></tr>'
+   +'<tr><td colspan="4" '+tl.replace("text-align:left","text-align:right")+'>'+E2(c.fPaid)+'</td><td '+tc+'>'+paid+'</td></tr>'
+   +'<tr><td colspan="4" '+tl.replace("text-align:left","text-align:right")+'>'+E2(c.fDue)+'</td><td '+tc+'>'+due+'</td></tr></table>'
+   +'<div style="font-size:12px;margin-top:6px">'+E2(c.fWords)+': ______________________________________</div>'
+   +'<div style="display:flex;justify-content:space-between;margin-top:14px;font-size:12px"><span style="border-top:1px solid #222;padding-top:3px;min-width:110px;text-align:center">ক্রেতার স্বাক্ষর</span><span style="border-top:1px solid #222;padding-top:3px;min-width:110px;text-align:center">'+E2(c.fSign)+'</span></div>'
+   +'<div style="text-align:center;font-size:12px;margin-top:8px">'+E2(c.fThanks)+'</div>'
+   +(c.fNote?'<div style="text-align:center;font-size:12px;background:'+c.headBg+';margin-top:6px;padding:4px;border-radius:4px">'+E2(c.fNote)+'</div>':'')
+   +'</div>';
+  var barHtml='<div class="mm_np" style="max-width:420px;margin:10px auto;background:#fff;padding:10px;border-radius:12px"><div style="display:flex;gap:8px;margin-bottom:8px"><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="text" checked> টেক্সট</label><label style="flex:1;border:1.5px solid #222;border-radius:10px;padding:8px;text-align:center"><input type="radio" name="mm_mode" value="pic"> ছবি</label></div><div style="display:flex;gap:8px"><button id="mm_sh" style="flex:2;padding:12px;background:#25d366;color:#fff;border:0;border-radius:10px;font-weight:700">📤 শেয়ার</button><button id="mm_pr" style="flex:2;padding:12px;background:#111;color:#fff;border:0;border-radius:10px;font-weight:700">🖨️ প্রিন্ট</button><button id="mm_cl" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff">বন্ধ</button></div></div>';
+  ov.innerHTML=memoHtml+barHtml;
   document.body.appendChild(ov);
   var getMode=function(){var r=ov.querySelector('input[name="mm_mode"]:checked');return r?r.value:"text"};
   var textOf=function(){return ["*"+c.shop+"* — "+c.title,(c.prop?"প্রোঃ "+c.prop:""),(mobs?mobs.replace(/ · /g,"\n"):""),(c.addr||""),"",c.lNo+": "+no+"   "+c.lDate+": "+(e.date||""),c.lName+": "+(p?p.name:"—"),c.lAddr+": "+(p&&p.addr?p.addr:"—"),"",c.cDesc+": "+(e.item||"")+" × "+qty+"   "+c.cAmt+": "+amt,c.fTot+": "+amt+" টাকা",(paid!==amt?c.fPaid+": "+paid+"   "+c.fDue+": "+due:""),"",c.fThanks].filter(function(x){return x!==""}).join("\n")};
